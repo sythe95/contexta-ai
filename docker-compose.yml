@@ -1,0 +1,19 @@
+services:
+  app:
+    build: .
+    container_name: contexta-rag-app
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      VECTOR_DB_DIR: /app/data/chroma
+      UPLOAD_DIR: /app/data/uploads
+      TRACKING_DB_PATH: /app/data/tracking.db
+      RERANKER_MODEL_PATH: /models/ms-marco-MiniLM-L6-v2
+      HF_HOME: /app/hf_models
+    volumes:
+      - ./data:/app/data
+      - ./hf_models:/app/hf_models
+      - ./models:/models:ro
+    restart: unless-stopped

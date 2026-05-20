@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAG QA Console</title>
+  <style>
+    :root {
+      --bg: #f3efe7;
+      --card: #fffdf9;
+      --ink: #1f2933;
+      --accent: #0f766e;
+      --accent-2: #f59e0b;
+      --muted: #6b7280;
+      --ok: #166534;
+      --err: #b91c1c;
+      --border: #d6d3d1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 10%, #dbeafe 0%, transparent 35%),
+        radial-gradient(circle at 90% 20%, #fef3c7 0%, transparent 30%),
+        var(--bg);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 980px; margin: 36px auto; padding: 0 16px; }
+    .hero {
+      background: linear-gradient(135deg, #0f766e, #1d4ed8);
+      color: white;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 16px 30px rgba(0,0,0,0.12);
+    }
+    .hero h1 { margin: 0; font-size: 28px; letter-spacing: 0.3px; }
+    .hero p { margin: 8px 0 0; opacity: 0.92; }
+    .grid {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+    }
+    label { display: block; margin-bottom: 8px; font-weight: 700; }
+    input[type="file"], input[type="text"], input[type="number"], textarea {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      background: white;
+    }
+    textarea { min-height: 110px; resize: vertical; }
+    .row { display: grid; grid-template-columns: 1fr 120px; gap: 12px; }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--accent);
+      color: white;
+      transition: transform .08s ease, opacity .2s ease;
+    }
+    button:hover { opacity: 0.95; }
+    button:active { transform: translateY(1px); }
+    .btn-secondary { background: #334155; }
+    .status { margin-top: 10px; font-size: 13px; color: var(--muted); }
+    .status.ok { color: var(--ok); }
+    .status.err { color: var(--err); }
+    .meta {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pill {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+    .answer {
+      margin-top: 12px;
+      white-space: pre-wrap;
+      line-height: 1.5;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .sources { margin-top: 12px; display: grid; gap: 8px; }
+    details {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 10px;
+      background: white;
+    }
+    summary { cursor: pointer; font-weight: 700; color: #0f172a; }
+    .src-text { margin-top: 8px; white-space: pre-wrap; color: #334155; font-size: 13px; }
+    @media (max-width: 720px) {
+      .row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <h1>RAG QA Console</h1>
+      <p>Upload docs, ask questions, inspect confidence and retrieved evidence.</p>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <label for="file">1) Upload Document (PDF / TXT / MD)</label>
+        <input id="file" type="file" accept=".pdf,.txt,.md" />
+        <div style="margin-top:10px; display:flex; gap:10px;">
+          <button id="uploadBtn">Upload</button>
+          <button id="clearBtn" class="btn-secondary">Clear Output</button>
+        </div>
+        <div id="uploadStatus" class="status"></div>
+      </div>
+
+      <div class="card">
+        <label for="query">2) Ask Question</label>
+        <textarea id="query" placeholder="e.g. What are the refund terms?"></textarea>
+        <div style="margin-top:10px;">
+          <button id="askBtn">Ask</button>
+        </div>
+        <div id="queryStatus" class="status"></div>
+
+        <div id="result" style="display:none;">
+          <div class="meta" id="meta"></div>
+          <div class="answer" id="answer"></div>
+          <div class="sources" id="sources"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const uploadBtn = document.getElementById('uploadBtn');
+    const askBtn = document.getElementById('askBtn');
+    const clearBtn = document.getElementById('clearBtn');
+
+    const uploadStatus = document.getElementById('uploadStatus');
+    const queryStatus = document.getElementById('queryStatus');
+    const result = document.getElementById('result');
+    const meta = document.getElementById('meta');
+    const answer = document.getElementById('answer');
+    const sources = document.getElementById('sources');
+
+    function setStatus(el, text, type='') {
+      el.textContent = text;
+      el.className = `status ${type}`.trim();
+    }
+
+    uploadBtn.addEventListener('click', async () => {
+      const fileInput = document.getElementById('file');
+      const file = fileInput.files[0];
+      if (!file) {
+        setStatus(uploadStatus, 'Choose a file first.', 'err');
+        return;
+      }
+
+      const fd = new FormData();
+      fd.append('file', file);
+      setStatus(uploadStatus, 'Uploading and indexing...');
+
+      try {
+        const res = await fetch('/upload', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Upload failed');
+        setStatus(uploadStatus, `Indexed ${data.chunks_indexed} chunks from ${data.filename}`, 'ok');
+      } catch (err) {
+        setStatus(uploadStatus, err.message, 'err');
+      }
+    });
+
+    askBtn.addEventListener('click', async () => {
+      const query = document.getElementById('query').value.trim();
+      if (!query) {
+        setStatus(queryStatus, 'Enter a question first.', 'err');
+        return;
+      }
+
+      setStatus(queryStatus, 'Running RAG workflow...');
+      result.style.display = 'none';
+
+      try {
+        const res = await fetch('/query', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Query failed');
+
+        setStatus(queryStatus, 'Completed', 'ok');
+        meta.innerHTML = '';
+        sources.innerHTML = '';
+
+        [
+          `confidence: ${data.confidence}`,
+          `latency: ${data.latency_ms} ms`,
+          `retries: ${data.retries_used}`,
+          `prompt: ${data.prompt_version}`,
+        ].forEach((v) => {
+          const el = document.createElement('span');
+          el.className = 'pill';
+          el.textContent = v;
+          meta.appendChild(el);
+        });
+
+        answer.textContent = data.answer;
+
+        data.source_context.forEach((src, i) => {
+          const d = document.createElement('details');
+          const s = document.createElement('summary');
+          s.textContent = `Source ${i + 1}: ${src.source}`;
+          const c = document.createElement('div');
+          c.className = 'src-text';
+          c.textContent = src.content;
+          d.appendChild(s);
+          d.appendChild(c);
+          sources.appendChild(d);
+        });
+
+        result.style.display = 'block';
+      } catch (err) {
+        setStatus(queryStatus, err.message, 'err');
+      }
+    });
+
+    clearBtn.addEventListener('click', () => {
+      setStatus(uploadStatus, '');
+      setStatus(queryStatus, '');
+      result.style.display = 'none';
+      answer.textContent = '';
+      meta.innerHTML = '';
+      sources.innerHTML = '';
+      document.getElementById('query').value = '';
+      document.getElementById('file').value = '';
+    });
+  </script>
+</body>
+</html>
