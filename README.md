@@ -180,7 +180,3 @@ Response includes:
 - `retries_used`
 - `latency_ms`
 - `prompt_version`
-
-## Notes for GitHub
-
-Do not commit `.env`, local model directories, vector databases, uploaded documents, logs, or virtual environments. The repository is intended to contain application source, configuration examples, Docker files, and documentation only.
