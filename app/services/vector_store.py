@@ -54,3 +54,64 @@ def get_chunks_by_ids(stored_path: str, chunk_ids: list[int]) -> list[Document]:
         metadata = metas[i] if i < len(metas) and metas[i] is not None else {}
         docs.append(Document(page_content=text, metadata=metadata))
     return docs
+
+
+def get_all_document_outlines() -> dict[str, dict]:
+    store = get_vector_store()
+    # Get all chunk metadatas (limit=10000 for extraction)
+    rows = store._collection.get(limit=10000, include=["metadatas"])
+    metas = rows.get("metadatas", []) or []
+    
+    outlines = {}
+    for meta in metas:
+        if not meta or "stored_path" not in meta:
+            continue
+        
+        path = meta["stored_path"]
+        source = meta.get("source", "unknown")
+        h1 = meta.get("Header_1")
+        h2 = meta.get("Header_2")
+        h3 = meta.get("Header_3")
+        page = meta.get("page", 1)
+        
+        if path not in outlines:
+            outlines[path] = {
+                "source": source,
+                "sections": set()
+            }
+            
+        if h1 or h2 or h3:
+            outlines[path]["sections"].add((h1, h2, h3, page))
+            
+    result = {}
+    for path, data in outlines.items():
+        sorted_sections = sorted(list(data["sections"]), key=lambda x: (x[3] if x[3] is not None else 9999, x[0] or "", x[1] or ""))
+        formatted_sections = []
+        for h1, h2, h3, page in sorted_sections:
+            formatted_sections.append({
+                "Header_1": h1,
+                "Header_2": h2,
+                "Header_3": h3,
+                "page": page
+            })
+        result[path] = {
+            "source": data["source"],
+            "sections": formatted_sections
+        }
+        
+    return result
+
+
+def get_chunks_by_metadata(where_clause: dict) -> list[Document]:
+    store = get_vector_store()
+    results = store._collection.get(
+        where=where_clause,
+        include=["documents", "metadatas"]
+    )
+    
+    docs = []
+    for i, text in enumerate(results.get("documents", [])):
+        metas = results.get("metadatas", [])
+        metadata = metas[i] if i < len(metas) and metas[i] is not None else {}
+        docs.append(Document(page_content=text, metadata=metadata))
+    return docs

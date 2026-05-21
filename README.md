@@ -7,11 +7,11 @@ Contexta AI is a production-oriented document question-answering service built w
 - Document ingestion for PDF, TXT, and Markdown files
 - Markdown-aware chunking with fallback recursive splitting
 - Local Hugging Face embeddings with Chroma persistence
-- Hybrid retrieval using vector similarity and lexical scoring
-- Intent-aware retrieval depth for definitions, lists, comparisons, and structure queries
-- CrossEncoder reranking with neighboring chunk expansion
+- **Hybrid Search & Vectorless Structural Navigation**: Uses LLM-guided outline mapping to route queries directly to document sections (Pageindex Navigator).
+- **Intent-Aware Retrieval**: Dynamic retrieval depth and query expansion for definitions, lists, comparisons, and structural queries.
+- **Advanced Reranking & Context Expansion**: CrossEncoder reranking with sliding window neighbor expansion for better grounded context.
 - LangGraph workflow orchestration
-- Grounded answer generation through an OpenRouter-compatible LLM endpoint
+- Grounded answer generation with advanced sanitization (bullet deduplication, PDF artifact removal).
 - SQLite query tracking for latency, confidence, retries, and prompt version
 - Minimal built-in web console at `/`
 
@@ -30,16 +30,22 @@ flowchart TD
     Upload --> Files[(Uploaded Documents)]
 
     Query --> Graph[LangGraph Workflow]
-    Graph --> Rewrite[Rewrite + Intent Classification]
-    Rewrite --> Retrieve[Hybrid Retrieval]
-    Chroma --> Retrieve
-    Retrieve --> Rerank[CrossEncoder Reranker]
-    Rerank --> Expand[Neighboring Chunk Expansion]
+    Graph --> Rewrite[Query Rewrite + Intent Classification]
+    Rewrite --> Navigate{Pageindex Navigator}
+    
+    Navigate -- "Structure Match" --> Rerank[CrossEncoder Reranker]
+    Navigate -- "No Direct Match" --> Retrieve[Semantic Hybrid Retrieval]
+    
+    Retrieve --> Rerank
+    Rerank --> Expand[Sliding Window Neighbor Expansion]
     Expand --> Generate[Grounded LLM Generation]
-    Generate --> Evaluate[Confidence Evaluation]
+    Generate --> Sanitize[Answer Sanitization]
+    Sanitize --> Evaluate[Confidence Evaluation]
     Evaluate --> Retry{Retry Needed?}
+    
     Retry -- yes --> Generate
     Retry -- no --> Response[Answer + Sources]
+    
     Response --> Tracker[(SQLite Tracking DB)]
     Response --> UI
 ```

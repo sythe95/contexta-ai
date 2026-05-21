@@ -49,29 +49,44 @@ def lexical_score(query: str, text: str) -> float:
     # --- UPDATED: AGGRESSIVE EXACT MATCH BOOSTING ---
     exact_bonus = 0.0
     
-    # 1. Boost if exact numbers in the query match the text (Crucial for Rates/Cess)
+    # 1. Boost if exact numbers in the query match the text (Crucial for Rates/Cess/Versions)
     query_numbers = re.findall(r'\b\d+\b', query)
     for num in query_numbers:
         if num in text:
             exact_bonus += 0.35  # Massive boost for matching exact digits
             
-    # 2. Boost if looking for a specific Chapter
-    if "chapter" in query.lower() and "chapter" in text.lower():
-        exact_bonus += 0.25
+    # 2. Boost if looking for a specific structural unit (e.g. Chapter, Section, Table)
+    for structural_key in ["chapter", "section", "appendix", "table", "clause", "figure", "step", "page"]:
+        if structural_key in query.lower() and structural_key in text.lower():
+            exact_bonus += 0.20
+            break
 
     numeric_bonus = 0.0
     if re.search(r"\d", text):
         numeric_bonus += 0.08
-    if re.search(r"(?:rs\.?|inr|₹)", text, re.IGNORECASE):
+    # Support global currencies dynamically (Universal)
+    if re.search(r"(?:rs\.?|inr|₹|\$|€|£|¥|usd|eur|gbp)", text, re.IGNORECASE):
         numeric_bonus += 0.12
 
+    # --- DYNAMIC PHRASE OVERLAP BOOSTING (100% Domain-Agnostic) ---
     phrase_bonus = 0.0
     q_low = query.lower()
     t_low = text.lower()
-    keywords = ["not chargeable to tax", "maximum income", "below 60", "sixty", "individual", "resident", "assessment year", "finance bill", "cess", "surcharge", "increased by", "further increased", "company other than a domestic company"]
-    for phrase in keywords:
-        if phrase in q_low and phrase in t_low:
+    
+    # Extract continuous 2-word and 3-word n-grams from query
+    q_clean_words = [w for w in re.findall(r"[a-zA-Z0-9]+", q_low) if len(w) > 2]
+    
+    # Check 2-word phrases
+    for i in range(len(q_clean_words) - 1):
+        phrase = f"{q_clean_words[i]} {q_clean_words[i+1]}"
+        if phrase in t_low:
             phrase_bonus += 0.15
+            
+    # Check 3-word phrases
+    for i in range(len(q_clean_words) - 2):
+        phrase = f"{q_clean_words[i]} {q_clean_words[i+1]} {q_clean_words[i+2]}"
+        if phrase in t_low:
+            phrase_bonus += 0.10
 
     return min(base + numeric_bonus + phrase_bonus + exact_bonus, 1.0)
 
@@ -85,7 +100,7 @@ def hybrid_merge(query: str, vector_docs: list[Document], lexical_docs: list[Doc
     is_structural_query = any(w in q_low for w in ["structure", "table of contents", "where is", "index", "list of chapters", "chapter", "clauses", "arrangement", "categories", "sections"])
     is_intro_query = any(w in q_low for w in ["purpose", "introduction", "objective", "summary"])
     is_math_query = any(w in q_low for w in ["calculate", "formula", "compute", "how to derive", "math"])
-    is_rate_query = any(w in q_low for w in ["rate", "surcharge", "slab", "percentage"])
+    is_rate_query = any(w in q_low for w in ["rate", "surcharge", "slab", "percentage", "fee", "price", "cost", "tariff", "value"])
 
     def process_doc(doc: Document, base_score: float):
         key = f"{doc.metadata.get('stored_path','')}::{doc.metadata.get('chunk_id', 0)}"
