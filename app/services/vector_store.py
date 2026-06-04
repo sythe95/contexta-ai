@@ -9,8 +9,12 @@ from app.core.config import get_settings
 @lru_cache(maxsize=1) # <-- CRITICAL: Caches the model in RAM
 def get_embeddings() -> HuggingFaceEmbeddings:
     settings = get_settings()
+    model_path = settings.embedding_model
+    if model_path.startswith("./") or model_path.startswith("../"):
+        from pathlib import Path
+        model_path = str((Path(__file__).resolve().parents[2] / model_path).resolve())
     return HuggingFaceEmbeddings(
-        model_name=settings.embedding_model,
+        model_name=model_path,
         model_kwargs={"local_files_only": True}
     )
 

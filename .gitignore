@@ -24,7 +24,7 @@ logs/
 
 # Local model/cache directories
 hf_models/
-models/
+/models/
 
 # Local IDE/agent metadata
 .agents/
@@ -35,3 +35,7 @@ models/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Node/Frontend
+node_modules/
+dist/

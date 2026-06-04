@@ -49,3 +49,23 @@ class TrackingService:
                 (now, query, answer, score, latency_ms, prompt_version, retries_used),
             )
             conn.commit()
+
+    def get_logs(self, limit: int = 100) -> list[dict]:
+        with sqlite3.connect(self.db_path) as conn:
+            conn.row_factory = sqlite3.Row
+            cursor = conn.execute(
+                """
+                SELECT id, created_at, query, answer, score, latency_ms, prompt_version, retries_used
+                FROM query_logs
+                ORDER BY created_at DESC
+                LIMIT ?
+                """,
+                (limit,),
+            )
+            return [dict(row) for row in cursor.fetchall()]
+
+    def clear_logs(self) -> None:
+        with sqlite3.connect(self.db_path) as conn:
+            conn.execute("DELETE FROM query_logs")
+            conn.commit()
+

@@ -14,6 +14,9 @@ def _tokens(text: str) -> list[str]:
 @lru_cache(maxsize=1)
 def get_reranker() -> CrossEncoder:
     local_path = get_settings().reranker_model_path
+    if local_path.startswith("./") or local_path.startswith("../"):
+        from pathlib import Path
+        local_path = str((Path(__file__).resolve().parents[2] / local_path).resolve())
     return CrossEncoder(local_path, max_length=512)
 
 def rerank_documents(query: str, documents: list[Document], top_k: int) -> list[Document]:
