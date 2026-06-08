@@ -4,6 +4,7 @@ Contexta AI is a production-oriented document question-answering service built w
 
 ## Features
 
+- **Contexta AI Web Console**: React + TypeScript single-page dashboard featuring real-time file upload indicators, database stats, document list previews, instant pre-cached document summaries, and interactive Chat Assistant.
 - Document ingestion for PDF, TXT, and Markdown files
 - Markdown-aware chunking with fallback recursive splitting
 - Local Hugging Face embeddings with Chroma persistence
@@ -13,7 +14,6 @@ Contexta AI is a production-oriented document question-answering service built w
 - LangGraph workflow orchestration
 - Grounded answer generation with advanced sanitization (bullet deduplication, PDF artifact removal).
 - SQLite query tracking for latency, confidence, retries, and prompt version
-- Minimal built-in web console at `/`
 
 ## Architecture
 
@@ -53,13 +53,18 @@ flowchart TD
 ## Project Structure
 
 ```text
-app/
-  api/            FastAPI routes for upload and query
-  core/           Settings and logging
-  models/         Pydantic request and response schemas
-  services/       Ingestion, retrieval, vector store, LLM, tracking
-  ui/             Built-in browser console
-  workflow/       LangGraph query workflow
+├── app/                  # FastAPI Backend Application
+│   ├── api/              # API routes (upload, query, stats, logs)
+│   ├── core/             # Configuration and logging setup
+│   ├── models/           # Pydantic schemas
+│   ├── services/         # Ingestion, Chroma vector database, LLM, tracking services
+│   ├── ui/               # Built static files of the compiled React frontend
+│   └── workflow/         # LangGraph workflow orchestration graph
+├── frontend/             # React + TypeScript Web Console (Vite build system)
+│   ├── src/              # React views, components, and styles
+│   └── vite.config.ts    # Frontend builder configuration
+├── data/                 # Local data persistence (uploads, Chroma DB, tracking DB)
+└── models/               # Local embeddings and reranker models
 ```
 
 ## Requirements
@@ -102,6 +107,7 @@ The default app configuration expects runtime data under `./data`, embedding cac
 
 ## Local Setup
 
+### 1. Python Environment & Backend Dependencies
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
@@ -112,35 +118,44 @@ Copy-Item .env.example .env
 
 Download or place the required local models before starting the app. For example, the reranker path should match `RERANKER_MODEL_PATH` in `.env`.
 
+### 2. Frontend Assets Compilation (Node.js required locally)
+To compile the React user interface for FastAPI to serve:
+```powershell
+cd frontend
+npm install
+npm run build
+cd ..
+```
+*Note: This automatically builds and deploys compiled production files directly to the `app/ui/` folder.*
+
 ## Run
 
+To launch the backend serving both the REST API and the React Web Console:
 ```powershell
 uvicorn app.main:app --reload
 ```
 
-Open:
-
+Open in your browser:
 - Web console: `http://localhost:8000`
 - Health check: `http://localhost:8000/health`
 - API docs: `http://localhost:8000/docs`
 
 ## Docker
 
-The Docker setup mounts runtime data and local model directories from the host:
+The Docker setup uses a **multi-stage build** to compile the React frontend inside a Node environment, then copy the assets into the Python production environment. You do not need Node or NPM installed locally on your host.
 
+To build and run the services:
 ```powershell
-docker compose up --build
+docker compose up --build -d
 ```
 
-Default mounted paths:
-
+Default mounted paths for database and model persistence:
 - `./data` -> `/app/data`
 - `./hf_models` -> `/app/hf_models`
 - `./models` -> `/models`
 
 ## Roadmap
 
-- Full-featured React frontend for richer document management, querying, and source inspection
 - Conversation history with persisted sessions and multi-turn context
 - RAGAS-based evaluation pipeline for automated retrieval and answer quality assessment
 

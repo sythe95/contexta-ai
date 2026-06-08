@@ -83,4 +83,4 @@ class IngestionService:
 
         vector_store = get_vector_store()
         vector_store.add_documents(all_final_chunks)
-        return len(all_final_chunks)
+        return len(all_final_chunks), str(file_path)
