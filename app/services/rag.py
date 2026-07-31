@@ -67,6 +67,7 @@ class RAGService:
             model=self.settings.llm_model,
             api_key=self.settings.openrouter_api_key,
             base_url=self.settings.llm_base_url,
+            max_tokens=self.settings.max_tokens,
             temperature=0,
             http_client=http_client,
         )

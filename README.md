@@ -15,6 +15,23 @@ Contexta AI is a production-oriented document question-answering service built w
 - Grounded answer generation with advanced sanitization (bullet deduplication, PDF artifact removal).
 - SQLite query tracking for latency, confidence, retries, and prompt version
 
+## User Interface Showcase
+
+### 1. Multi-Document Chat Assistant & Source Preview
+Ask questions across all your indexed knowledge bases without needing to manually select a specific document. Clicking any citation badge opens the interactive **Source Preview Slide-Out Panel**, rendering the exact raw text snippet, header, and page metadata.
+
+![Chat Assistant & Source Preview](docs/images/chat_assistant_source_preview.png)
+
+### 2. Knowledge Base Management & Instant AI Summaries
+Inspect indexed documents, status badges, chunk breakdowns, and file sizes. Selecting any document instantly generates a pre-cached executive summary using the LLM.
+
+![Data Management & AI Summaries](docs/images/data_management_ai_summary.png)
+
+### 3. Analytics & System Dashboard
+Monitor system health, total indexed files, chunk metrics, query volume, and average latency metrics in real time.
+
+![Analytics & Dashboard Overview](docs/images/dashboard_overview.png)
+
 ## Architecture
 
 ```mermaid

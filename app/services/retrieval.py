@@ -17,7 +17,16 @@ def get_reranker() -> CrossEncoder:
     if local_path.startswith("./") or local_path.startswith("../"):
         from pathlib import Path
         local_path = str((Path(__file__).resolve().parents[2] / local_path).resolve())
-    return CrossEncoder(local_path, max_length=512)
+    
+    from pathlib import Path
+    p = Path(local_path)
+    if not p.exists() and (local_path.startswith("/models") or local_path.startswith("\\models")):
+        local_path = "cross-encoder/ms-marco-MiniLM-L6-v2"
+
+    try:
+        return CrossEncoder(local_path, max_length=512, local_files_only=True)
+    except Exception:
+        return CrossEncoder(local_path, max_length=512)
 
 def rerank_documents(query: str, documents: list[Document], top_k: int) -> list[Document]:
     if not documents:

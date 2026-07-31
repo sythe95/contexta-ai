@@ -13,10 +13,16 @@ def get_embeddings() -> HuggingFaceEmbeddings:
     if model_path.startswith("./") or model_path.startswith("../"):
         from pathlib import Path
         model_path = str((Path(__file__).resolve().parents[2] / model_path).resolve())
-    return HuggingFaceEmbeddings(
-        model_name=model_path,
-        model_kwargs={"local_files_only": True}
-    )
+    try:
+        return HuggingFaceEmbeddings(
+            model_name=model_path,
+            model_kwargs={"local_files_only": True}
+        )
+    except Exception:
+        return HuggingFaceEmbeddings(
+            model_name=model_path,
+            model_kwargs={"local_files_only": False}
+        )
 
 @lru_cache(maxsize=1) # <-- CRITICAL: Caches the DB connection
 def get_vector_store() -> Chroma:

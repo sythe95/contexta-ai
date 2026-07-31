@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     openrouter_api_key: str = ""
     llm_model: str = "openrouter/auto"
     llm_base_url: str = "https://openrouter.ai/api/v1"
+    max_tokens: int = 2048
     embedding_model: str = "BAAI/bge-small-en-v1.5"
     reranker_model_path: str = "/models/ms-marco-MiniLM-L6-v2"
 

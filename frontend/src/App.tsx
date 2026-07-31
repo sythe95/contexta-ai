@@ -3,33 +3,18 @@ import {
   LayoutDashboard,
   MessageSquare,
   Database,
-  LineChart,
-  Download,
-  Settings,
-  Shield,
-  Share2,
-  Bookmark,
-  LogOut,
   UploadCloud,
   FileText,
-  Search,
   Trash2,
   ChevronRight,
   Menu,
   X,
   Eye,
   Send,
-  Paperclip,
-  Mic,
-  HelpCircle,
   Loader2,
   Clock,
   RefreshCw,
-  BarChart3,
-  CheckCircle2,
-  Info,
-  Calendar,
-  AlertCircle
+  Info
 } from 'lucide-react'
 
 // Types based on backend schemas
@@ -223,7 +208,7 @@ function App() {
     avg_latency_ms: 0,
     avg_confidence: 0
   })
-  const [logs, setLogs] = useState<QueryLog[]>([])
+  const [_logs, setLogs] = useState<QueryLog[]>([])
 
   // Selection states
   const [selectedFile, setSelectedFile] = useState<FileItem | null>(null)
@@ -234,7 +219,6 @@ function App() {
   const [previewOpen, setPreviewOpen] = useState(false)
   const [previewFilename, setPreviewFilename] = useState('')
   const [previewContent, setPreviewContent] = useState('')
-  const [previewSections, setPreviewSections] = useState<any[]>([])
   const [previewHighlightText, setPreviewHighlightText] = useState('')
   const [previewLoading, setPreviewLoading] = useState(false)
 
@@ -444,7 +428,7 @@ function App() {
       console.error("Failed to clear backend database logs:", e)
     }
     
-    const welcomeMsg = [
+    const welcomeMsg: ChatMessage[] = [
       {
         id: 'welcome',
         sender: 'bot',
@@ -527,14 +511,11 @@ function App() {
       if (res.ok) {
         const data = await res.json()
         setPreviewContent(data.content)
-        setPreviewSections(data.sections)
       } else {
         setPreviewContent(`Unable to load content for file path: ${sourcePath}`)
-        setPreviewSections([])
       }
     } catch (err) {
       setPreviewContent('Error connecting to preview service.')
-      setPreviewSections([])
     } finally {
       setPreviewLoading(false)
     }
@@ -587,59 +568,6 @@ function App() {
     }
 
     return <pre style={{ whiteSpace: 'pre-wrap', fontFamily: 'inherit' }}>{previewContent}</pre>
-  }
-
-  // Generate simple SVG line chart from log data
-  const renderChart = () => {
-    // Generate default visual points if no logs exist yet
-    const queryPoints = logs.length > 0 
-      ? logs.map(l => l.latency_ms / 100).reverse() 
-      : [12, 25, 18, 42, 35, 62, 45, 52, 60]
-
-    const chartWidth = 320
-    const chartHeight = 110
-    const padding = 15
-
-    const points = queryPoints.map((val, idx) => {
-      const x = (idx / (queryPoints.length - 1)) * (chartWidth - padding * 2) + padding
-      const maxVal = Math.max(...queryPoints, 50)
-      const y = chartHeight - (val / maxVal) * (chartHeight - padding * 2) - padding
-      return `${x},${y}`
-    }).join(' ')
-
-    return (
-      <svg className="svg-chart" viewBox={`0 0 ${chartWidth} ${chartHeight}`}>
-        <defs>
-          <linearGradient id="chart-gradient" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#f77062" stopOpacity="0.3" />
-            <stop offset="100%" stopColor="#f77062" stopOpacity="0.0" />
-          </linearGradient>
-        </defs>
-        
-        {/* Horizontal grid lines */}
-        <line x1="0" y1="20" x2={chartWidth} y2="20" stroke="rgba(255,255,255,0.15)" strokeWidth="1" strokeDasharray="3 3" />
-        <line x1="0" y1="55" x2={chartWidth} y2="55" stroke="rgba(255,255,255,0.15)" strokeWidth="1" strokeDasharray="3 3" />
-        <line x1="0" y1="90" x2={chartWidth} y2="90" stroke="rgba(255,255,255,0.15)" strokeWidth="1" strokeDasharray="3 3" />
-
-        {/* The area path */}
-        {points && (
-          <path
-            d={`M ${padding},${chartHeight - padding} L ${points} L ${chartWidth - padding},${chartHeight - padding} Z`}
-            className="chart-area"
-          />
-        )}
-
-        {/* The line path */}
-        {points && (
-          <polyline
-            fill="none"
-            stroke="#f77062"
-            strokeWidth="2.5"
-            points={points}
-          />
-        )}
-      </svg>
-    )
   }
 
   return (
