@@ -1,0 +1,53 @@
+{
+  "claim_citation_support": {
+    "supported": 57,
+    "checked": 80
+  },
+  "correct_abstentions": {
+    "count": 4,
+    "total": 4
+  },
+  "erroneous_abstentions": {
+    "count": 0,
+    "total": 28
+  },
+  "answer_correctness": {
+    "correct": 32,
+    "reviewed": 32
+  },
+  "median_latency_ms": 21075.11579999118,
+  "end_to_end_correct": 32,
+  "attempted": 32,
+  "by_category": {
+    "comparison": {
+      "correct": 9,
+      "attempted": 9
+    },
+    "lookup": {
+      "correct": 11,
+      "attempted": 11
+    },
+    "paraphrase": {
+      "correct": 8,
+      "attempted": 8
+    },
+    "unanswerable": {
+      "correct": 4,
+      "attempted": 4
+    }
+  },
+  "by_family": {
+    "click-releases": {
+      "correct": 8,
+      "attempted": 8
+    },
+    "django-releases": {
+      "correct": 10,
+      "attempted": 10
+    },
+    "postgresql-releases": {
+      "correct": 14,
+      "attempted": 14
+    }
+  }
+}

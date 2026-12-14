@@ -22,9 +22,10 @@ def load_document(file_path: str) -> list[Document]:
         if pymupdf4llm is None:
             raise ImportError("Please run: pip install pymupdf4llm")
         
-        # CHANGED: page_chunks=False to prevent cutting tables/formulas in half
-        md_text = pymupdf4llm.to_markdown(str(path), page_chunks=False)
-        
-        return [Document(page_content=md_text, metadata={"source": str(path)})]
+        pages = pymupdf4llm.to_markdown(str(path), page_chunks=True)
+        return [
+            Document(page_content=page["text"], metadata={"source": str(path), "page": number})
+            for number, page in enumerate(pages, 1)
+        ]
 
     return TextLoader(str(path), encoding="utf-8").load()

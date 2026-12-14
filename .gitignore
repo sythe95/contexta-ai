@@ -27,6 +27,8 @@ hf_models/
 /models/
 
 # Local IDE/agent metadata
+/docs/implementation-plan.local.md
+/benchmarks/runs/
 .agents/
 .codex/
 .vscode/

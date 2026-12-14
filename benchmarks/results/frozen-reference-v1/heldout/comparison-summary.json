@@ -1,0 +1,143 @@
+{
+  "questions": 16,
+  "statuses": {
+    "complete": 13,
+    "insufficient_evidence": 2,
+    "partial": 1
+  },
+  "complete_gold_quotes": 10,
+  "gold_quotes_cited": 21,
+  "gold_quotes_expected": 32,
+  "correct_comparisons": 10,
+  "median_latency_ms": 23953.527450001275,
+  "cases": [
+    {
+      "id": "flask-03",
+      "status": "complete",
+      "gold_quotes_cited": 2,
+      "gold_quotes_expected": 2,
+      "all_gold_quotes_cited": true,
+      "answer_correct": true
+    },
+    {
+      "id": "flask-04",
+      "status": "complete",
+      "gold_quotes_cited": 2,
+      "gold_quotes_expected": 2,
+      "all_gold_quotes_cited": true,
+      "answer_correct": true
+    },
+    {
+      "id": "pytest-05",
+      "status": "complete",
+      "gold_quotes_cited": 2,
+      "gold_quotes_expected": 2,
+      "all_gold_quotes_cited": true,
+      "answer_correct": true
+    },
+    {
+      "id": "pytest-06",
+      "status": "complete",
+      "gold_quotes_cited": 2,
+      "gold_quotes_expected": 2,
+      "all_gold_quotes_cited": true,
+      "answer_correct": true
+    },
+    {
+      "id": "flask-08",
+      "status": "complete",
+      "gold_quotes_cited": 0,
+      "gold_quotes_expected": 2,
+      "all_gold_quotes_cited": false,
+      "answer_correct": false
+    },
+    {
+      "id": "pandas-09",
+      "status": "insufficient_evidence",
+      "gold_quotes_cited": 0,
+      "gold_quotes_expected": 2,
+      "all_gold_quotes_cited": false,
+      "answer_correct": false
+    },
+    {
+      "id": "pandas-10",
+      "status": "complete",
+      "gold_quotes_cited": 2,
+      "gold_quotes_expected": 2,
+      "all_gold_quotes_cited": true,
+      "answer_correct": true
+    },
+    {
+      "id": "pandas-11",
+      "status": "complete",
+      "gold_quotes_cited": 2,
+      "gold_quotes_expected": 2,
+      "all_gold_quotes_cited": true,
+      "answer_correct": true
+    },
+    {
+      "id": "pandas-12",
+      "status": "complete",
+      "gold_quotes_cited": 2,
+      "gold_quotes_expected": 2,
+      "all_gold_quotes_cited": true,
+      "answer_correct": true
+    },
+    {
+      "id": "pandas-13",
+      "status": "complete",
+      "gold_quotes_cited": 1,
+      "gold_quotes_expected": 2,
+      "all_gold_quotes_cited": false,
+      "answer_correct": false
+    },
+    {
+      "id": "git-11",
+      "status": "insufficient_evidence",
+      "gold_quotes_cited": 0,
+      "gold_quotes_expected": 2,
+      "all_gold_quotes_cited": false,
+      "answer_correct": false
+    },
+    {
+      "id": "git-12",
+      "status": "partial",
+      "gold_quotes_cited": 0,
+      "gold_quotes_expected": 2,
+      "all_gold_quotes_cited": false,
+      "answer_correct": false
+    },
+    {
+      "id": "git-13",
+      "status": "complete",
+      "gold_quotes_cited": 2,
+      "gold_quotes_expected": 2,
+      "all_gold_quotes_cited": true,
+      "answer_correct": true
+    },
+    {
+      "id": "pandas-22",
+      "status": "complete",
+      "gold_quotes_cited": 2,
+      "gold_quotes_expected": 2,
+      "all_gold_quotes_cited": true,
+      "answer_correct": true
+    },
+    {
+      "id": "pandas-23",
+      "status": "complete",
+      "gold_quotes_cited": 0,
+      "gold_quotes_expected": 2,
+      "all_gold_quotes_cited": false,
+      "answer_correct": false
+    },
+    {
+      "id": "pandas-24",
+      "status": "complete",
+      "gold_quotes_cited": 2,
+      "gold_quotes_expected": 2,
+      "all_gold_quotes_cited": true,
+      "answer_correct": true
+    }
+  ]
+}

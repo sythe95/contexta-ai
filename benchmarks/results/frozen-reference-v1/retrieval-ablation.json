@@ -1,0 +1,30 @@
+{
+  "manifest_sha256": "b93897b9469cae0ff874a2a2c7d97fe8e7a8b683ffe49dc50c022e67405b6bfe",
+  "cutoff": 5,
+  "modes": {
+    "dense": {
+      "questions": 32,
+      "answerable": 28,
+      "complete_evidence": 24,
+      "comparisons": 9,
+      "both_sides": 8,
+      "median_latency_ms": 31.1321500048507
+    },
+    "hybrid": {
+      "questions": 32,
+      "answerable": 28,
+      "complete_evidence": 26,
+      "comparisons": 9,
+      "both_sides": 8,
+      "median_latency_ms": 39.11559996777214
+    },
+    "hybrid_with_reranking_and_expansion": {
+      "questions": 32,
+      "answerable": 28,
+      "complete_evidence": 28,
+      "comparisons": 9,
+      "both_sides": 9,
+      "median_latency_ms": 1836.3623000041116
+    }
+  }
+}

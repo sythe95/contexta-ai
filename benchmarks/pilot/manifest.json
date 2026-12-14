@@ -1,0 +1,21 @@
+{
+  "name": "contexta-synthetic-pilot-v1",
+  "documents": [
+    {"file": "relay-v1.md", "family": "relay", "revision": "v1", "origin": "Original synthetic benchmark text"},
+    {"file": "relay-v2.md", "family": "relay", "revision": "v2", "origin": "Original synthetic benchmark text"},
+    {"file": "archive-v1.md", "family": "archive", "revision": "v1", "origin": "Original synthetic benchmark text"},
+    {"file": "archive-v2.md", "family": "archive", "revision": "v2", "origin": "Original synthetic benchmark text"}
+  ],
+  "questions": [
+    {"id":"relay-01","split":"dev","family":"relay","category":"lookup","query":"In Relay v1, what does RLY-047 indicate?","expected":"A disconnected intake sensor.","evidence":[["relay-v1.md",1,"Fault RLY-047 indicates a disconnected intake sensor."]]},
+    {"id":"relay-02","split":"dev","family":"relay","category":"paraphrase","query":"In Relay v2, who should be told straight away when a unit shuts down due to heat?","expected":"The control desk.","evidence":[["relay-v2.md",1,"For a thermal shutdown, notify the control desk immediately."]]},
+    {"id":"relay-03","split":"dev","family":"relay","category":"table","query":"What is the main line pressure limit in Relay v2?","expected":"22 kPa.","evidence":[["relay-v2.md",1,"| Main line | 22 kPa |"]]},
+    {"id":"relay-04","split":"dev","family":"relay","category":"comparison","query":"Compare the standard incident reporting deadline in Relay v1 and v2.","expected":"It changed from 60 minutes in v1 to 30 minutes in v2, measured from discovery.","evidence":[["relay-v1.md",1,"Report a standard incident within 60 minutes of discovery."],["relay-v2.md",1,"Report a standard incident within 30 minutes of discovery."]]},
+    {"id":"relay-05","split":"dev","family":"relay","category":"unanswerable","query":"What is the replacement cost of the Relay intake sensor?","expected":"The replacement cost is not stated.","evidence":[]},
+    {"id":"archive-01","split":"heldout","family":"archive","category":"lookup","query":"In Archive v2, what does ARC-019 mean?","expected":"The intake review is pending.","evidence":[["archive-v2.md",1,"Status ARC-019 means the intake review is pending."]]},
+    {"id":"archive-02","split":"heldout","family":"archive","category":"paraphrase","query":"Under Archive v1, when may staff discard receipts subject to a legal hold?","expected":"After the legal hold is released.","evidence":[["archive-v1.md",1,"Receipts under a legal hold must be retained until the hold is released."]]},
+    {"id":"archive-03","split":"heldout","family":"archive","category":"table","query":"How many concurrent requests can a reviewer handle under Archive v2?","expected":"Five concurrent requests.","evidence":[["archive-v2.md",1,"| Reviewer | 5 |"]]},
+    {"id":"archive-04","split":"heldout","family":"archive","category":"comparison","query":"Compare the standard retention period for intake receipts in Archive v1 and v2.","expected":"It changed from 18 months in v1 to 24 months in v2, measured from intake.","evidence":[["archive-v1.md",1,"Keep intake receipts for 18 months after intake."],["archive-v2.md",1,"Keep intake receipts for 24 months after intake."]]},
+    {"id":"archive-05","split":"heldout","family":"archive","category":"unanswerable","query":"Which storage vendor is named in the Archive Handling Policy?","expected":"No storage vendor is named.","evidence":[]}
+  ]
+}

@@ -1,5 +1,5 @@
 # Stage 1: Build the React frontend
-FROM node:18-alpine AS frontend-builder
+FROM node:24-bookworm-slim AS frontend-builder
 
 WORKDIR /workspace/frontend
 

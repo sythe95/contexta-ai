@@ -3,24 +3,57 @@ import re
 
 import httpx
 from langchain_core.documents import Document
+from langchain_core.messages import BaseMessage
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_openai import ChatOpenAI
+from langchain_openai.chat_models.base import BaseChatOpenAI
 
-from app.core.config import get_settings
-from app.services.retrieval import hybrid_merge, lexical_score
-from app.services.vector_store import get_all_documents, get_vector_store
+from app.core.config import Settings, get_settings
+from app.services.lexical_index import INDEX_LOCK, lexical_search
+from app.services.model_connections import ModelConnection, PROVIDERS
+from app.services.retrieval import reciprocal_rank_fusion
+from app.services.vector_store import get_vector_store
 
 BASE_PROMPT_VERSION = "v2"
 RETRY_PROMPT_VERSION = "v2-retry"
 LOGGER = logging.getLogger(__name__)
 
 
+def _answer_text(response: BaseMessage) -> str:
+    metadata = response.response_metadata
+    if metadata.get("finish_reason") in {"length", "max_tokens", "max_output_tokens"} or metadata.get("status") == "incomplete":
+        return ""
+    content = response.content
+    if isinstance(content, str):
+        return content
+    return "".join(
+        block if isinstance(block, str) else block["text"]
+        for block in content
+        if isinstance(block, str) or (block.get("type") == "text" and isinstance(block.get("text"), str))
+    )
+
+
+def build_connection_model(
+    connection: ModelConnection, http_client: httpx.Client, settings: Settings, *, max_retries: int = 2,
+) -> BaseChatOpenAI:
+    client_class = BaseChatOpenAI if PROVIDERS[connection.provider].legacy_token_limit else ChatOpenAI
+    return client_class(
+        model=connection.model,
+        api_key=connection.api_key or "ollama",
+        base_url=connection.base_url,
+        max_tokens=settings.max_tokens,
+        http_client=http_client,
+        max_retries=max_retries,
+        use_responses_api=False,
+    )
+
+
 class RAGService:
-    def __init__(self) -> None:
+    def __init__(self, connection: ModelConnection | None = None) -> None:
         settings = get_settings()
         self.settings = settings
+        self.connection = connection
         self.top_k = settings.top_k
-        self.retriever = get_vector_store().as_retriever(search_kwargs={"k": self.top_k})
         self.llm = self._build_llm()
 
         prompt_template = ChatPromptTemplate.from_messages(
@@ -61,7 +94,10 @@ class RAGService:
             return self.settings.ssl_ca_bundle
         return self.settings.ssl_verify
 
-    def _build_llm(self) -> ChatOpenAI:
+    def _build_llm(self) -> BaseChatOpenAI:
+        if self.connection:
+            http_client = httpx.Client(verify=self.settings.ssl_ca_bundle or True, timeout=30.0)
+            return build_connection_model(self.connection, http_client, self.settings)
         http_client = httpx.Client(verify=self._http_verify_value(), timeout=30.0)
         return ChatOpenAI(
             model=self.settings.llm_model,
@@ -72,21 +108,24 @@ class RAGService:
             http_client=http_client,
         )
 
-    def _lexical_candidates(self, query: str, k: int) -> list[Document]:
-        docs = get_all_documents(limit=10000)
-        docs.sort(key=lambda d: lexical_score(query, d.page_content), reverse=True)
-        return docs[: max(k * 6, 20)]
-
-    def retrieve(self, query: str, top_k: int | None = None) -> list[Document]:
+    def retrieve(
+        self, query: str, top_k: int | None = None, *,
+        document_id: str | None = None, revision_id: str | None = None,
+    ) -> list[Document]:
         k = top_k or self.top_k
-        
-        # Standard Hybrid Retrieval 
-        # (Neighboring chunk expansion is now handled efficiently in the graph.py rerank node)
-        vector_docs = get_vector_store().similarity_search(query, k=max(k * 4, 12))
-        lexical_docs = self._lexical_candidates(query, k=k)
-        merged = hybrid_merge(query, vector_docs, lexical_docs, top_k=k)
-                
-        return merged[:k]
+        limit = max(k * 4, 12)
+        scope = {
+            key: value for key, value in (("document_id", document_id), ("revision_id", revision_id))
+            if value is not None
+        }
+        where = scope
+        if len(scope) > 1:
+            where = {"$and": [{key: value} for key, value in scope.items()]}
+        with INDEX_LOCK:
+            store = get_vector_store()
+            vector_docs = store.similarity_search(query, k=limit, filter=where or None)
+            lexical_docs = lexical_search(store, query, limit, scope)
+        return reciprocal_rank_fusion(vector_docs, lexical_docs, k)
 
     def rerank(self, query: str, contexts: list[Document], top_n: int = 3) -> list[Document]:
         if not contexts:
@@ -128,6 +167,7 @@ class RAGService:
         # Extract metadata to inject into the context
         context_text = "\n\n".join(
             f"--- START CHUNK {i+1} (Source: {doc.metadata.get('stored_path', 'unknown')}, "
+            f"Document: {doc.metadata.get('source', 'unknown')}, "
             f"Header: {doc.metadata.get('Header_1', doc.metadata.get('Header_2', 'None'))}) ---\n"
             f"{doc.page_content}\n"
             f"--- END CHUNK {i+1} ---" 
@@ -139,29 +179,12 @@ class RAGService:
         try:
             chain = prompt | self.llm
             response = chain.invoke({"query": query, "context": context_text, "format_instruction": format_instruction})
-            return response.content, f"{prompt_version}-llm"
+            return _answer_text(response), f"{prompt_version}-llm"
         except Exception as exc:
-            err_text = str(exc).lower()
-            is_ssl = "certificate verify failed" in err_text or "ssl" in err_text
-
-            if is_ssl and self.settings.ssl_verify:
-                LOGGER.warning("SSL verification failed. Retrying once with SSL verify disabled.")
-                insecure_client = httpx.Client(verify=False, timeout=30.0)
-                insecure_llm = ChatOpenAI(
-                    model=self.settings.llm_model,
-                    api_key=self.settings.openrouter_api_key,
-                    base_url=self.settings.llm_base_url,
-                    temperature=0,
-                    http_client=insecure_client,
-                )
-                try:
-                    # Fixed the kwargs syntax error here
-                    response = (prompt | insecure_llm).invoke({"query": query, "context": context_text, "format_instruction": format_instruction})
-                    return response.content, f"{prompt_version}-ssl-fallback"
-                except Exception as retry_exc:
-                    LOGGER.exception("LLM generation failed after SSL fallback: %s", retry_exc)
-            else:
+            if self.connection is None:
                 LOGGER.exception("LLM generation failed: %s", exc)
+            else:
+                LOGGER.warning("Connection model generation failed (%s)", type(exc).__name__)
 
             fallback = (
                 "I could not reach the language model service right now. "

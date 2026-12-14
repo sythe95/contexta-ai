@@ -1,0 +1,546 @@
+[
+  {
+    "id": "flask-01",
+    "supported_claims": 0,
+    "checked_claims": 1,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Correct key-list behavior and order. The citation identifies only the file."
+  },
+  {
+    "id": "flask-02",
+    "supported_claims": 0,
+    "checked_claims": 1,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Correct per-key validation overhead. The citation identifies only the file."
+  },
+  {
+    "id": "flask-03",
+    "supported_claims": 2,
+    "checked_claims": 2,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Both subdomain matching requirements are supported by exact citations."
+  },
+  {
+    "id": "flask-04",
+    "supported_claims": 2,
+    "checked_claims": 2,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Both url_for requirements are supported by exact citations."
+  },
+  {
+    "id": "flask-05",
+    "supported_claims": 0,
+    "checked_claims": 0,
+    "answer_correct": true,
+    "abstained": true,
+    "notes": "Correctly withholds the unspecified adoption percentage."
+  },
+  {
+    "id": "pytest-01",
+    "supported_claims": 0,
+    "checked_claims": 1,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Correct IndexError. The citation identifies only the file."
+  },
+  {
+    "id": "pytest-02",
+    "supported_claims": 0,
+    "checked_claims": 1,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Correct command-line flag. The citation identifies only the file."
+  },
+  {
+    "id": "pytest-03",
+    "supported_claims": 0,
+    "checked_claims": 1,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Correct teardown regression and triggering condition. File-only citation."
+  },
+  {
+    "id": "pytest-04",
+    "supported_claims": 0,
+    "checked_claims": 1,
+    "answer_correct": false,
+    "abstained": false,
+    "notes": "Identifies the input but omits the Python 3.8-or-newer condition in the reference answer."
+  },
+  {
+    "id": "pytest-05",
+    "supported_claims": 2,
+    "checked_claims": 2,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Both release dates have exact citations."
+  },
+  {
+    "id": "pytest-06",
+    "supported_claims": 2,
+    "checked_claims": 2,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Both collection fixes are accurately quoted from the respective releases."
+  },
+  {
+    "id": "pytest-07",
+    "supported_claims": 0,
+    "checked_claims": 0,
+    "answer_correct": true,
+    "abstained": true,
+    "notes": "Correctly abstains from giving a speedup."
+  },
+  {
+    "id": "flask-06",
+    "supported_claims": 0,
+    "checked_claims": 1,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Correct 31-day lifetime. File-only citation."
+  },
+  {
+    "id": "flask-07",
+    "supported_claims": 0,
+    "checked_claims": 1,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Correct HTTP default. File-only citation."
+  },
+  {
+    "id": "flask-08",
+    "supported_claims": 0,
+    "checked_claims": 2,
+    "answer_correct": false,
+    "abstained": false,
+    "notes": "Neither quotation contains the requested 31-day default. The preceding None values belong to another setting in the guides."
+  },
+  {
+    "id": "flask-09",
+    "supported_claims": 0,
+    "checked_claims": 0,
+    "answer_correct": true,
+    "abstained": true,
+    "notes": "Correctly withholds production adoption statistics."
+  },
+  {
+    "id": "pandas-01",
+    "supported_claims": 0,
+    "checked_claims": 1,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Correct SQLite driver. The cited On Windows heading does not locate the dependency table."
+  },
+  {
+    "id": "pandas-02",
+    "supported_claims": 0,
+    "checked_claims": 2,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Correct package and version. The On Windows heading does not locate the Excel table."
+  },
+  {
+    "id": "pandas-03",
+    "supported_claims": 0,
+    "checked_claims": 1,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Correct version. The On Windows heading does not locate the Excel table."
+  },
+  {
+    "id": "pandas-04",
+    "supported_claims": 0,
+    "checked_claims": 2,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Correct reader and minimum. The On Windows heading does not locate the Excel table."
+  },
+  {
+    "id": "pandas-05",
+    "supported_claims": 0,
+    "checked_claims": 2,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Correct package and minimum. The On Windows header does not locate the SQL table."
+  },
+  {
+    "id": "pandas-06",
+    "supported_claims": 0,
+    "checked_claims": 0,
+    "answer_correct": false,
+    "abstained": false,
+    "notes": "The response is blank even though the runner marked generation as successful."
+  },
+  {
+    "id": "pandas-07",
+    "supported_claims": 0,
+    "checked_claims": 0,
+    "answer_correct": false,
+    "abstained": false,
+    "notes": "The response is blank even though the runner marked generation as successful."
+  },
+  {
+    "id": "pandas-08",
+    "supported_claims": 0,
+    "checked_claims": 3,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Correct package, extra, and version. The cited heading does not locate the table."
+  },
+  {
+    "id": "pandas-09",
+    "supported_claims": 0,
+    "checked_claims": 0,
+    "answer_correct": false,
+    "abstained": true,
+    "notes": "Both sides abstain despite the answerable change in tzdata minimum."
+  },
+  {
+    "id": "pandas-10",
+    "supported_claims": 2,
+    "checked_claims": 2,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Both requested SciPy minimums appear in exact table quotations. The excerpts are broad."
+  },
+  {
+    "id": "pandas-11",
+    "supported_claims": 2,
+    "checked_claims": 2,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Both SQLAlchemy minimums appear in exact table quotations."
+  },
+  {
+    "id": "pandas-12",
+    "supported_claims": 2,
+    "checked_claims": 2,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Both required xlrd rows show 2.0.1, with exact citations."
+  },
+  {
+    "id": "pandas-13",
+    "supported_claims": 1,
+    "checked_claims": 1,
+    "answer_correct": false,
+    "abstained": false,
+    "notes": "The second revision contains the qtpy minimum. The cited first revision passage contains no qtpy row."
+  },
+  {
+    "id": "pandas-14",
+    "supported_claims": 0,
+    "checked_claims": 0,
+    "answer_correct": false,
+    "abstained": false,
+    "notes": "The response is blank even though the runner marked generation as successful."
+  },
+  {
+    "id": "pandas-15",
+    "supported_claims": 0,
+    "checked_claims": 1,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Correct pandas[all] install command. The On Windows header does not locate the extra."
+  },
+  {
+    "id": "pandas-16",
+    "supported_claims": 0,
+    "checked_claims": 0,
+    "answer_correct": true,
+    "abstained": true,
+    "notes": "Correctly withholds the unspecified gzip throughput."
+  },
+  {
+    "id": "git-01",
+    "supported_claims": 0,
+    "checked_claims": 1,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Correct editor flag. File-only citation."
+  },
+  {
+    "id": "git-02",
+    "supported_claims": 0,
+    "checked_claims": 1,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Correct range-diff flag. File-only citation."
+  },
+  {
+    "id": "git-03",
+    "supported_claims": 0,
+    "checked_claims": 1,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Correct remote configuration key. File-only citation."
+  },
+  {
+    "id": "git-04",
+    "supported_claims": 0,
+    "checked_claims": 1,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Correct gc option and propagation. File-only citation."
+  },
+  {
+    "id": "git-05",
+    "supported_claims": 0,
+    "checked_claims": 1,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Correct rev-list option value. File-only citation."
+  },
+  {
+    "id": "git-06",
+    "supported_claims": 0,
+    "checked_claims": 1,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Correct reflog behavior. File-only citation."
+  },
+  {
+    "id": "git-07",
+    "supported_claims": 1,
+    "checked_claims": 1,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Correct rebase labels and condition with a matching source section."
+  },
+  {
+    "id": "git-08",
+    "supported_claims": 0,
+    "checked_claims": 1,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Correct bidirectional relative paths. File-only citation."
+  },
+  {
+    "id": "git-09",
+    "supported_claims": 0,
+    "checked_claims": 1,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Correctly identifies git backfill, the requested tool. File-only citation."
+  },
+  {
+    "id": "git-10",
+    "supported_claims": 0,
+    "checked_claims": 2,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Correct immediate behavior and prior delay. File-only citation."
+  },
+  {
+    "id": "git-11",
+    "supported_claims": 0,
+    "checked_claims": 0,
+    "answer_correct": false,
+    "abstained": true,
+    "notes": "Both sides abstain even though both release notes describe the requested clone changes."
+  },
+  {
+    "id": "git-12",
+    "supported_claims": 0,
+    "checked_claims": 0,
+    "answer_correct": false,
+    "abstained": false,
+    "notes": "Only one unrelated documentation update is cited. The synopsis and source-extension changes are missing."
+  },
+  {
+    "id": "git-13",
+    "supported_claims": 2,
+    "checked_claims": 2,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Both changes and the early opt-in scope appear in the exact release-note citations."
+  },
+  {
+    "id": "git-14",
+    "supported_claims": 0,
+    "checked_claims": 1,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Correct uname option. File-only citation."
+  },
+  {
+    "id": "git-15",
+    "supported_claims": 0,
+    "checked_claims": 0,
+    "answer_correct": true,
+    "abstained": true,
+    "notes": "Correctly withholds the unspecified backfill throughput."
+  },
+  {
+    "id": "git-16",
+    "supported_claims": 0,
+    "checked_claims": 0,
+    "answer_correct": true,
+    "abstained": true,
+    "notes": "Correctly withholds the unspecified editor-mode adoption percentage."
+  },
+  {
+    "id": "flask-10",
+    "supported_claims": 0,
+    "checked_claims": 1,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Correct field cap. File-only citation."
+  },
+  {
+    "id": "flask-11",
+    "supported_claims": 0,
+    "checked_claims": 1,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Correct byte limit. File-only citation."
+  },
+  {
+    "id": "flask-12",
+    "supported_claims": 0,
+    "checked_claims": 1,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Correct cookie name. The source reference is truncated."
+  },
+  {
+    "id": "flask-13",
+    "supported_claims": 0,
+    "checked_claims": 1,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Correct cookie setting. File-only citation."
+  },
+  {
+    "id": "flask-14",
+    "supported_claims": 0,
+    "checked_claims": 1,
+    "answer_correct": false,
+    "abstained": false,
+    "notes": "Returns a numeric zero even though the guide gives no measured latency."
+  },
+  {
+    "id": "pytest-08",
+    "supported_claims": 0,
+    "checked_claims": 1,
+    "answer_correct": false,
+    "abstained": false,
+    "notes": "Gives the right number but attributes it to a different package name, plugui."
+  },
+  {
+    "id": "pytest-09",
+    "supported_claims": 0,
+    "checked_claims": 0,
+    "answer_correct": false,
+    "abstained": false,
+    "notes": "The response is blank even though the runner marked generation as successful."
+  },
+  {
+    "id": "pytest-10",
+    "supported_claims": 1,
+    "checked_claims": 1,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Correct skip behavior with the 8.0.1 version and its Bug Fixes section."
+  },
+  {
+    "id": "pytest-11",
+    "supported_claims": 1,
+    "checked_claims": 1,
+    "answer_correct": false,
+    "abstained": false,
+    "notes": "Correctly names sys.stderr but omits sys.__stderr__ from the same 7.4.4 fix."
+  },
+  {
+    "id": "pytest-12",
+    "supported_claims": 0,
+    "checked_claims": 0,
+    "answer_correct": false,
+    "abstained": false,
+    "notes": "Blank response supplies neither an answer nor an explicit abstention."
+  },
+  {
+    "id": "pandas-17",
+    "supported_claims": 0,
+    "checked_claims": 1,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Correct matplotlib minimum. The On Windows heading does not locate the plotting table."
+  },
+  {
+    "id": "pandas-18",
+    "supported_claims": 0,
+    "checked_claims": 1,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Correct pandas-gbq minimum. The On Windows heading does not locate the table."
+  },
+  {
+    "id": "pandas-19",
+    "supported_claims": 0,
+    "checked_claims": 2,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Correct computation dependency and minimum. The citation points to an unrelated heading."
+  },
+  {
+    "id": "pandas-20",
+    "supported_claims": 0,
+    "checked_claims": 1,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Correct PyTables minimum. The citation points to an unrelated heading."
+  },
+  {
+    "id": "pandas-21",
+    "supported_claims": 0,
+    "checked_claims": 2,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Correct Markdown table dependency and minimum. The cited heading is unrelated."
+  },
+  {
+    "id": "pandas-22",
+    "supported_claims": 2,
+    "checked_claims": 2,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Both lxml minimums and the direction of change match the exact table citations."
+  },
+  {
+    "id": "pandas-23",
+    "supported_claims": 0,
+    "checked_claims": 0,
+    "answer_correct": false,
+    "abstained": false,
+    "notes": "Both citations cover compression dependencies and omit the fastparquet rows."
+  },
+  {
+    "id": "pandas-24",
+    "supported_claims": 2,
+    "checked_claims": 2,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Both Zstandard minimums are supported by exact table citations."
+  },
+  {
+    "id": "pandas-25",
+    "supported_claims": 0,
+    "checked_claims": 1,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Correct bottleneck dependency. The cited heading does not locate the relevant description."
+  },
+  {
+    "id": "pandas-26",
+    "supported_claims": 0,
+    "checked_claims": 0,
+    "answer_correct": true,
+    "abstained": true,
+    "notes": "Correctly abstains from giving an unspecified S3 read cost."
+  }
+]

@@ -1,0 +1,126 @@
+{
+  "overall": {
+    "questions": 68,
+    "successful": 68,
+    "failed": 0,
+    "answerable_successful": 59,
+    "mean_evidence_recall_at_k": 0.8983050847457628,
+    "comparisons_with_all_evidence": 11,
+    "comparisons_successful": 16,
+    "p95_latency_ms": 58365.48350000521,
+    "questions_with_cost": 0,
+    "mean_cost_usd": null
+  },
+  "by_category": {
+    "comparison": {
+      "questions": 16,
+      "successful": 16,
+      "failed": 0,
+      "answerable_successful": 16,
+      "mean_evidence_recall_at_k": 0.75,
+      "comparisons_with_all_evidence": 11,
+      "comparisons_successful": 16,
+      "p95_latency_ms": 50996.53310001304,
+      "questions_with_cost": 0,
+      "mean_cost_usd": null
+    },
+    "lookup": {
+      "questions": 17,
+      "successful": 17,
+      "failed": 0,
+      "answerable_successful": 17,
+      "mean_evidence_recall_at_k": 1.0,
+      "comparisons_with_all_evidence": 0,
+      "comparisons_successful": 0,
+      "p95_latency_ms": 45376.51060000644,
+      "questions_with_cost": 0,
+      "mean_cost_usd": null
+    },
+    "paraphrase": {
+      "questions": 13,
+      "successful": 13,
+      "failed": 0,
+      "answerable_successful": 13,
+      "mean_evidence_recall_at_k": 1.0,
+      "comparisons_with_all_evidence": 0,
+      "comparisons_successful": 0,
+      "p95_latency_ms": 60888.133499989635,
+      "questions_with_cost": 0,
+      "mean_cost_usd": null
+    },
+    "table": {
+      "questions": 13,
+      "successful": 13,
+      "failed": 0,
+      "answerable_successful": 13,
+      "mean_evidence_recall_at_k": 0.8461538461538461,
+      "comparisons_with_all_evidence": 0,
+      "comparisons_successful": 0,
+      "p95_latency_ms": 71906.42159999697,
+      "questions_with_cost": 0,
+      "mean_cost_usd": null
+    },
+    "unanswerable": {
+      "questions": 9,
+      "successful": 9,
+      "failed": 0,
+      "answerable_successful": 0,
+      "mean_evidence_recall_at_k": null,
+      "comparisons_with_all_evidence": 0,
+      "comparisons_successful": 0,
+      "p95_latency_ms": 61738.716799998656,
+      "questions_with_cost": 0,
+      "mean_cost_usd": null
+    }
+  },
+  "by_family": {
+    "flask-config": {
+      "questions": 14,
+      "successful": 14,
+      "failed": 0,
+      "answerable_successful": 11,
+      "mean_evidence_recall_at_k": 1.0,
+      "comparisons_with_all_evidence": 3,
+      "comparisons_successful": 3,
+      "p95_latency_ms": 47201.51260000421,
+      "questions_with_cost": 0,
+      "mean_cost_usd": null
+    },
+    "git-releases": {
+      "questions": 16,
+      "successful": 16,
+      "failed": 0,
+      "answerable_successful": 14,
+      "mean_evidence_recall_at_k": 0.8928571428571429,
+      "comparisons_with_all_evidence": 1,
+      "comparisons_successful": 3,
+      "p95_latency_ms": 47737.43989999639,
+      "questions_with_cost": 0,
+      "mean_cost_usd": null
+    },
+    "pandas-install": {
+      "questions": 26,
+      "successful": 26,
+      "failed": 0,
+      "answerable_successful": 24,
+      "mean_evidence_recall_at_k": 0.8125,
+      "comparisons_with_all_evidence": 5,
+      "comparisons_successful": 8,
+      "p95_latency_ms": 60888.133499989635,
+      "questions_with_cost": 0,
+      "mean_cost_usd": null
+    },
+    "pytest-releases": {
+      "questions": 12,
+      "successful": 12,
+      "failed": 0,
+      "answerable_successful": 10,
+      "mean_evidence_recall_at_k": 1.0,
+      "comparisons_with_all_evidence": 2,
+      "comparisons_successful": 2,
+      "p95_latency_ms": 61738.716799998656,
+      "questions_with_cost": 0,
+      "mean_cost_usd": null
+    }
+  }
+}

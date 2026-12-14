@@ -1,0 +1,102 @@
+{
+  "overall": {
+    "questions": 32,
+    "successful": 32,
+    "failed": 0,
+    "answerable_successful": 28,
+    "mean_evidence_recall_at_k": 0.9464285714285714,
+    "comparisons_with_all_evidence": 7,
+    "comparisons_successful": 9,
+    "p95_latency_ms": 48210.303300000305,
+    "questions_with_cost": 0,
+    "mean_cost_usd": null
+  },
+  "by_category": {
+    "comparison": {
+      "questions": 9,
+      "successful": 9,
+      "failed": 0,
+      "answerable_successful": 9,
+      "mean_evidence_recall_at_k": 0.8333333333333334,
+      "comparisons_with_all_evidence": 7,
+      "comparisons_successful": 9,
+      "p95_latency_ms": 42846.32640000018,
+      "questions_with_cost": 0,
+      "mean_cost_usd": null
+    },
+    "lookup": {
+      "questions": 11,
+      "successful": 11,
+      "failed": 0,
+      "answerable_successful": 11,
+      "mean_evidence_recall_at_k": 1.0,
+      "comparisons_with_all_evidence": 0,
+      "comparisons_successful": 0,
+      "p95_latency_ms": 57090.88200000042,
+      "questions_with_cost": 0,
+      "mean_cost_usd": null
+    },
+    "paraphrase": {
+      "questions": 8,
+      "successful": 8,
+      "failed": 0,
+      "answerable_successful": 8,
+      "mean_evidence_recall_at_k": 1.0,
+      "comparisons_with_all_evidence": 0,
+      "comparisons_successful": 0,
+      "p95_latency_ms": 33925.43409999962,
+      "questions_with_cost": 0,
+      "mean_cost_usd": null
+    },
+    "unanswerable": {
+      "questions": 4,
+      "successful": 4,
+      "failed": 0,
+      "answerable_successful": 0,
+      "mean_evidence_recall_at_k": null,
+      "comparisons_with_all_evidence": 0,
+      "comparisons_successful": 0,
+      "p95_latency_ms": 29271.86459999939,
+      "questions_with_cost": 0,
+      "mean_cost_usd": null
+    }
+  },
+  "by_family": {
+    "click-releases": {
+      "questions": 8,
+      "successful": 8,
+      "failed": 0,
+      "answerable_successful": 7,
+      "mean_evidence_recall_at_k": 1.0,
+      "comparisons_with_all_evidence": 2,
+      "comparisons_successful": 2,
+      "p95_latency_ms": 24901.757700000417,
+      "questions_with_cost": 0,
+      "mean_cost_usd": null
+    },
+    "django-releases": {
+      "questions": 10,
+      "successful": 10,
+      "failed": 0,
+      "answerable_successful": 8,
+      "mean_evidence_recall_at_k": 1.0,
+      "comparisons_with_all_evidence": 3,
+      "comparisons_successful": 3,
+      "p95_latency_ms": 39460.91299999989,
+      "questions_with_cost": 0,
+      "mean_cost_usd": null
+    },
+    "postgresql-releases": {
+      "questions": 14,
+      "successful": 14,
+      "failed": 0,
+      "answerable_successful": 13,
+      "mean_evidence_recall_at_k": 0.8846153846153846,
+      "comparisons_with_all_evidence": 2,
+      "comparisons_successful": 4,
+      "p95_latency_ms": 57090.88200000042,
+      "questions_with_cost": 0,
+      "mean_cost_usd": null
+    }
+  }
+}

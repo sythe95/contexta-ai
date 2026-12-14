@@ -1,0 +1,61 @@
+{
+  "claim_citation_support": {
+    "supported": 24,
+    "checked": 71
+  },
+  "correct_abstentions": {
+    "count": 7,
+    "total": 9
+  },
+  "erroneous_abstentions": {
+    "count": 2,
+    "total": 59
+  },
+  "answer_correctness": {
+    "correct": 53,
+    "reviewed": 68
+  },
+  "median_latency_ms": 27671.671300005983,
+  "end_to_end_correct": 53,
+  "attempted": 68,
+  "by_category": {
+    "comparison": {
+      "correct": 10,
+      "attempted": 16
+    },
+    "lookup": {
+      "correct": 15,
+      "attempted": 17
+    },
+    "paraphrase": {
+      "correct": 10,
+      "attempted": 13
+    },
+    "table": {
+      "correct": 11,
+      "attempted": 13
+    },
+    "unanswerable": {
+      "correct": 7,
+      "attempted": 9
+    }
+  },
+  "by_family": {
+    "flask-config": {
+      "correct": 12,
+      "attempted": 14
+    },
+    "git-releases": {
+      "correct": 14,
+      "attempted": 16
+    },
+    "pandas-install": {
+      "correct": 20,
+      "attempted": 26
+    },
+    "pytest-releases": {
+      "correct": 7,
+      "attempted": 12
+    }
+  }
+}

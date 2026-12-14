@@ -4,20 +4,27 @@ import time
 from typing import Literal
 
 from langchain_core.documents import Document
+from langchain_core.runnables import RunnableConfig
 from langgraph.graph import END, START, StateGraph
 
 from app.core.config import get_settings
+from app.services.comparison import COMPARISON_PROMPT_VERSION, compare_revisions, resolve_revisions
 from app.services.evaluator import EvaluationService
+from app.services.model_connections import ModelConnection
 from app.services.rag import RAGService
 from app.workflow.state import QueryState
 
 LOGGER = logging.getLogger(__name__)
+INCOMPLETE_GENERATION_MESSAGE = (
+    "The language model did not return a complete answer. Please try again. "
+    "You can still inspect the retrieved sources."
+)
 
 
 class QueryWorkflow:
-    def __init__(self) -> None:
+    def __init__(self, connection: ModelConnection | None = None) -> None:
         self.settings = get_settings()
-        self.rag = RAGService()
+        self.rag = RAGService(connection)
         self.evaluator = EvaluationService()
         self.graph = self._build_graph()
 
@@ -26,19 +33,20 @@ class QueryWorkflow:
         
         # Fetch the dynamic top_k if it was overridden, otherwise use default settings
         current_top_k = state["meta"].get("override_top_k")
+        scope = state["meta"].get("retrieval_scope", {})
         
         if sub_queries:
             # Multi-query retrieval for comparisons
             all_contexts = []
             for sq in sub_queries:
-                all_contexts.extend(self.rag.retrieve(sq, current_top_k))
+                all_contexts.extend(self.rag.retrieve(sq, current_top_k, **scope))
             
             # Deduplicate by chunk_id and stored_path
             unique_contexts = {f"{d.metadata.get('stored_path')}::{d.metadata.get('chunk_id')}": d for d in all_contexts}
             return {"contexts": list(unique_contexts.values())}
         else:
             # Standard single retrieval
-            return {"contexts": self.rag.retrieve(state["query"], current_top_k)}
+            return {"contexts": self.rag.retrieve(state["query"], current_top_k, **scope)}
 
     def _rerank(self, state: QueryState) -> dict:
         from app.services.retrieval import rerank_documents
@@ -76,7 +84,7 @@ class QueryWorkflow:
             else:
                 expanded_docs.append(doc)
                 
-        return {"contexts": expanded_docs}
+        return {"contexts": expanded_docs, "ranked_contexts": reranked_docs}
     
     def _rewrite_query(self, state: QueryState) -> dict:
         query = state["query"].lower()
@@ -89,7 +97,7 @@ class QueryWorkflow:
         elif any(w in query for w in ["which", "list", "what are the", "types of", "all", "categories"]):
             meta["intent"] = "list"
             meta["override_top_k"] = 40  # Broad net for exhaustive extraction
-        elif any(w in query for w in ["structure", "table of contents", "index", "chapter", "sections"]):
+        elif re.search(r"\b(?:structure|table of contents|index|chapter|sections)\b", query):
             meta["intent"] = "structure"
             meta["override_top_k"] = 15  # Medium net, relies on metadata boosting
         else:
@@ -117,6 +125,8 @@ class QueryWorkflow:
         
         query = state["query"]
         meta = state.get("meta", {})
+        if meta.get("retrieval_scope"):
+            return {"meta": meta}
         
         try:
             outlines = get_all_document_outlines()
@@ -252,8 +262,8 @@ class QueryWorkflow:
                 else:
                     LOGGER.warning("PAGEINDEX NAVIGATOR: Chunks were empty for matches after robust filtering!")
                     
-        except Exception as e:
-            LOGGER.exception(f"PAGEINDEX NAVIGATOR: Error during structure navigation: {e}")
+        except Exception as exc:
+            LOGGER.warning("PAGEINDEX NAVIGATOR: Structure navigation failed (%s)", type(exc).__name__)
             
         return {"meta": meta}
 
@@ -265,12 +275,14 @@ class QueryWorkflow:
 
     def _generate(self, state: QueryState) -> dict:
         # Grab the intent we classified earlier (default to 'definition' if missing)
-        intent = state.get("meta", {}).get("intent", "definition")
+        meta = state["meta"]
+        intent = meta.get("intent", "definition")
+        contexts = state["ranked_contexts"][:2] if meta.get("compact_generation_retry") else state["contexts"]
         
         # Pass the intent to the RAG generator
         answer, prompt_version = self.rag.generate(
             query=state["query"],
-            contexts=state["contexts"],
+            contexts=contexts,
             is_retry=state["is_retry"],
             intent=intent
         )
@@ -312,18 +324,38 @@ class QueryWorkflow:
         
         # 6. Fix formatting anomalies (double spaces, trailing whitespace)
         answer = re.sub(r' {2,}', ' ', answer).strip()
-        
+        provider_failed = prompt_version.endswith("-fallback")
+        failed = provider_failed or not answer
+        if failed and state["is_retry"] and state["answer"] and meta.get("generation_status") == "ok":
+            return {"meta": {**meta, "generation_retry_failed": True}}
+
         return {
             "answer": answer,
-            "prompt_version": prompt_version
+            "contexts": state["contexts"] if failed else contexts,
+            "prompt_version": prompt_version,
+            "meta": {**meta, "generation_status": "generation_failed" if failed else "ok"},
         }
 
     def _evaluate(self, state: QueryState) -> QueryState:
+        meta = state["meta"]
+        if meta.get("generation_status") == "generation_failed":
+            state["confidence"] = 0.0
+            can_recover = not state["answer"] and state["retries_used"] == 0 and state["max_retries"] > 0
+            meta["needs_retry"] = can_recover
+            if can_recover:
+                meta["compact_generation_retry"] = True
+            elif not state["answer"]:
+                state["answer"] = INCOMPLETE_GENERATION_MESSAGE
+            return state
+
         score = self.evaluator.score_answer(state["answer"], state["contexts"])
         state["confidence"] = score
         low_confidence = score < self.settings.min_confidence
-        can_retry = state["retries_used"] < state["max_retries"]
-        state["meta"]["needs_retry"] = bool(low_confidence and can_retry)
+        can_retry = (
+            state["retries_used"] < state["max_retries"]
+            and not (meta.get("compact_generation_retry") or meta.get("generation_retry_failed"))
+        )
+        meta["needs_retry"] = bool(low_confidence and can_retry)
         return state
 
     def _prepare_retry(self, state: QueryState) -> QueryState:
@@ -366,19 +398,41 @@ class QueryWorkflow:
 
         return builder.compile()
 
-    def run(self, query: str) -> QueryState:
+    def run(
+        self, query: str, config: RunnableConfig | None = None, *,
+        document_id: str | None = None, revision_id: str | None = None,
+        compare_revision_ids: tuple[str, str] | None = None,
+    ) -> QueryState:
         start = time.perf_counter()
         initial_state: QueryState = {
             "query": query,
             "contexts": [],
+            "ranked_contexts": [],
             "answer": "",
             "confidence": 0.0,
             "retries_used": 0,
             "max_retries": self.settings.max_retries,
             "is_retry": False,
             "prompt_version": "",
-            "meta": {},
+            "meta": {"retrieval_scope": {
+                key: value for key, value in (("document_id", document_id), ("revision_id", revision_id))
+                if value is not None
+            }},
         }
-        result = self.graph.invoke(initial_state)
+        revisions = resolve_revisions(query, compare_revision_ids, document_id) if revision_id is None else None
+        if revisions is not None:
+            choices, resolved = revisions
+            answer, comparison, contexts, trace = compare_revisions(self.rag, query, choices, resolved, config)
+            initial_state.update(
+                answer=answer, contexts=contexts, prompt_version=COMPARISON_PROMPT_VERSION,
+                confidence=sum(bool(side.claims) and not side.missing_facts for side in comparison.sides) / 2,
+                retries_used=trace.get("retries_used", 0),
+            )
+            initial_state["meta"].update(
+                comparison=comparison, retrieval_mode="revision_comparison", comparison_trace=trace,
+                latency_ms=int((time.perf_counter() - start) * 1000),
+            )
+            return initial_state
+        result = self.graph.invoke(initial_state, config=config)
         result["meta"]["latency_ms"] = int((time.perf_counter() - start) * 1000)
         return result

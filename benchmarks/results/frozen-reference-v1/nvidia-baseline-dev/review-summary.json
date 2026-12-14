@@ -1,0 +1,18 @@
+{
+  "claim_citation_support": {
+    "supported": 33,
+    "checked": 56
+  },
+  "correct_abstentions": {
+    "count": 4,
+    "total": 4
+  },
+  "erroneous_abstentions": {
+    "count": 1,
+    "total": 28
+  },
+  "answer_correctness": {
+    "correct": 26,
+    "reviewed": 32
+  }
+}

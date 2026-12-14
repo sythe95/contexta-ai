@@ -1,4 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useCallback, useState, useEffect, useRef } from 'react'
+import ComparisonResult, { type RevisionComparison } from './ComparisonResult'
+import ModelConnections from './ModelConnections'
 import {
   LayoutDashboard,
   MessageSquare,
@@ -14,7 +16,8 @@ import {
   Loader2,
   Clock,
   RefreshCw,
-  Info
+  Info,
+  Plug
 } from 'lucide-react'
 
 // Types based on backend schemas
@@ -26,17 +29,8 @@ interface FileItem {
   num_chunks: number
   status: string
   summary?: string
-}
-
-interface QueryLog {
-  id: number
-  created_at: string
-  query: string
-  answer: string
-  score: number
-  latency_ms: number
-  prompt_version: string
-  retries_used: number
+  document_id?: string | null
+  revision_id?: string | null
 }
 
 interface SourceChunk {
@@ -45,10 +39,11 @@ interface SourceChunk {
   metadata: {
     stored_path?: string
     page?: number
+    passage_id?: string
+    revision_id?: string
     Header_1?: string
     Header_2?: string
     Header_3?: string
-    [key: string]: any
   }
 }
 
@@ -61,7 +56,19 @@ interface ChatMessage {
   prompt_version?: string
   retries_used?: number
   source_context?: SourceChunk[]
+  comparison?: RevisionComparison
+  generation_status?: 'ok' | 'generation_failed'
   timestamp: string
+}
+
+interface PreviewTarget {
+  filename: string
+  storedPath?: string
+  passageId?: string
+  quote?: string
+  revisionId?: string
+  page?: number
+  trigger?: HTMLElement
 }
 
 interface Stats {
@@ -73,8 +80,9 @@ interface Stats {
 }
 
 const parseInline = (text: string) => {
+  const escaped = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   // Replace bold **text** -> <strong>text</strong>
-  let formatted = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+  let formatted = escaped.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
   // Replace italic *text* -> <em>text</em>
   formatted = formatted.replace(/\*(.*?)\*/g, '<em>$1</em>');
   // Replace inline code `code` -> <code>code</code>
@@ -86,7 +94,7 @@ const parseMarkdown = (text: string) => {
   if (!text) return "";
   
   // Remove (Source: ...) patterns first
-  let cleaned = text.replace(/\(Source:\s[^)]+\)/g, '').trim();
+  const cleaned = text.replace(/\(Source:\s[^)]+\)/g, '').trim();
 
   // Split into lines
   const lines = cleaned.split('\n');
@@ -95,7 +103,7 @@ const parseMarkdown = (text: string) => {
   const result: string[] = [];
 
   lines.forEach((line) => {
-    let trimmed = line.trim();
+    const trimmed = line.trim();
 
     // Handle Table Rows
     const isTableRow = trimmed.startsWith('|');
@@ -194,13 +202,33 @@ const parseMarkdown = (text: string) => {
   return result.join('');
 };
 
+function createChatMessage(sender: ChatMessage['sender'], text: string): ChatMessage {
+  return {
+    id: crypto.getRandomValues(new Uint32Array(4)).join('-'),
+    sender,
+    text,
+    timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+  }
+}
+
+function uniqueSourceChunks(sources: SourceChunk[]): SourceChunk[] {
+  const seen = new Set<string>()
+  return sources.filter(({ metadata, source }) => {
+    const key = metadata.passage_id || `${metadata.stored_path || source}_${metadata.Header_1 || ''}`
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+}
+
 function App() {
   // Navigation & UI state
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'chat' | 'datamgmt'>('dashboard')
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'chat' | 'datamgmt' | 'models'>('dashboard')
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
 
   // Backend data state
   const [files, setFiles] = useState<FileItem[]>([])
+  const [filesStatus, setFilesStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [stats, setStats] = useState<Stats>({
     total_files: 0,
     total_chunks: 0,
@@ -208,31 +236,33 @@ function App() {
     avg_latency_ms: 0,
     avg_confidence: 0
   })
-  const [_logs, setLogs] = useState<QueryLog[]>([])
 
   // Selection states
   const [selectedFile, setSelectedFile] = useState<FileItem | null>(null)
-  const [fileSummary, setFileSummary] = useState<string>('')
-  const [fileSummaryLoading, setFileSummaryLoading] = useState<boolean>(false)
+  const [summaryResult, setSummaryResult] = useState<{ file: FileItem; text: string } | null>(null)
+  const fileSummary = selectedFile?.summary || (summaryResult?.file === selectedFile ? summaryResult.text : '')
+  const fileSummaryLoading = !!selectedFile && !selectedFile.summary && summaryResult?.file !== selectedFile
 
   // Source preview slide-out state
   const [previewOpen, setPreviewOpen] = useState(false)
   const [previewFilename, setPreviewFilename] = useState('')
   const [previewContent, setPreviewContent] = useState('')
   const [previewHighlightText, setPreviewHighlightText] = useState('')
+  const [previewRange, setPreviewRange] = useState<{ start: number; end: number } | null>(null)
   const [previewLoading, setPreviewLoading] = useState(false)
+  const [previewError, setPreviewError] = useState('')
 
   // Chat state
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>(() => {
     const saved = localStorage.getItem('contexta_chat_history')
     if (saved) {
       try {
-        const parsed = JSON.parse(saved)
-        return parsed.map((m: any) => ({
+        const parsed: ChatMessage[] = JSON.parse(saved)
+        return parsed.map(m => ({
           ...m,
           text: m.text.replace(/Hi! I am Sense/g, "Hi! I am Contexta AI").replace(/Sense/g, "Contexta AI").replace(/RAG/g, "document")
         }))
-      } catch (e) {
+      } catch {
         // Fallback below
       }
     }
@@ -247,6 +277,9 @@ function App() {
   })
   const [chatInput, setChatInput] = useState('')
   const [chatLoading, setChatLoading] = useState(false)
+  const [comparisonMode, setComparisonMode] = useState(false)
+  const [revisionPickerOpen, setRevisionPickerOpen] = useState(false)
+  const [revisionPair, setRevisionPair] = useState<[string, string]>(['', ''])
 
   // File upload state
   const [uploadProgress, setUploadProgress] = useState<number | null>(null)
@@ -256,14 +289,32 @@ function App() {
 
   const chatEndRef = useRef<HTMLDivElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const uploadDocumentId = useRef<string | null>(null)
+  const previewRequest = useRef(0)
+  const highlightedPassage = useRef<HTMLSpanElement>(null)
+  const previewCloseRef = useRef<HTMLButtonElement>(null)
+  const previewTrigger = useRef<HTMLElement | undefined>(undefined)
+  const previewTarget = useRef<PreviewTarget | undefined>(undefined)
+  const revisionPickerRef = useRef<HTMLSelectElement>(null)
+  const comparisonToggleRef = useRef<HTMLButtonElement>(null)
+  const revisions = [...new Map(files.filter(file => file.revision_id).map(file => [file.revision_id!, file])).values()]
+  const pairReady = !!revisionPair[0] && revisionPair[0] !== revisionPair[1]
+    && revisionPair.every(id => revisions.some(file => file.revision_id === id))
 
-  // Fetch file list, statistics, and query history logs
-  const fetchData = async () => {
+  useEffect(() => {
+    highlightedPassage.current?.scrollIntoView({ block: 'nearest' })
+  }, [previewContent, previewRange, previewLoading, previewOpen])
+
+  // Fetch the file list and dashboard statistics.
+  const fetchData = useCallback(async () => {
     try {
       const filesRes = await fetch('/api/files')
       if (filesRes.ok) {
         const filesData = await filesRes.json()
         setFiles(filesData)
+        setFilesStatus('ready')
+      } else {
+        setFilesStatus('error')
       }
 
       const statsRes = await fetch('/api/stats')
@@ -272,22 +323,20 @@ function App() {
         setStats(statsData)
       }
 
-      const logsRes = await fetch('/api/logs?limit=30')
-      if (logsRes.ok) {
-        const logsData = await logsRes.json()
-        setLogs(logsData)
-      }
     } catch (err) {
+      setFilesStatus(status => status === 'loading' ? 'error' : status)
       console.error('Error fetching backend data:', err)
     }
-  }
+  }, [])
 
   useEffect(() => {
-    fetchData()
-    // Poll data every 10 seconds for real-time dashboard updates
+    const initial = setTimeout(fetchData, 0)
     const interval = setInterval(fetchData, 10000)
-    return () => clearInterval(interval)
-  }, [])
+    return () => {
+      clearTimeout(initial)
+      clearInterval(interval)
+    }
+  }, [fetchData])
 
   // Persist chat history
   useEffect(() => {
@@ -296,42 +345,45 @@ function App() {
 
   // Scroll to bottom of chat
   useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+    chatEndRef.current?.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    })
   }, [chatMessages])
 
   useEffect(() => {
-    if (!selectedFile) {
-      setFileSummary('')
-      return
-    }
+    if (!selectedFile || selectedFile.summary) return
+    const controller = new AbortController()
 
     const fetchSummary = async () => {
-      if (selectedFile.summary) {
-        setFileSummary(selectedFile.summary)
-        setFileSummaryLoading(false)
-        return
-      }
-
-      setFileSummaryLoading(true)
-      setFileSummary('')
       try {
-        const res = await fetch(`/api/files/summary?stored_path=${encodeURIComponent(selectedFile.stored_path)}`)
+        const res = await fetch(`/api/files/summary?stored_path=${encodeURIComponent(selectedFile.stored_path)}`, {
+          signal: controller.signal,
+        })
+        if (controller.signal.aborted) return
         if (res.ok) {
           const data = await res.json()
-          setFileSummary(data.summary)
+          if (controller.signal.aborted) return
+          setSummaryResult({ file: selectedFile, text: data.summary })
           setFiles(prev => prev.map(f => f.stored_path === selectedFile.stored_path ? { ...f, summary: data.summary } : f))
         } else {
-          setFileSummary('Failed to generate summary for this document.')
+          setSummaryResult({ file: selectedFile, text: 'Failed to generate summary for this document.' })
         }
-      } catch (err) {
-        setFileSummary('Error contacting summary service.')
-      } finally {
-        setFileSummaryLoading(false)
+      } catch {
+        if (!controller.signal.aborted) {
+          setSummaryResult({ file: selectedFile, text: 'Error contacting summary service.' })
+        }
       }
     }
 
-    fetchSummary()
+    void fetchSummary()
+    return () => controller.abort()
   }, [selectedFile])
+
+  const openFilePicker = (source: 'dashboard' | 'datamgmt', documentId: string | null = null) => {
+    uploadDocumentId.current = documentId
+    setUploadSource(source)
+    fileInputRef.current?.click()
+  }
 
   // Handle Drag & Drop/Click Upload
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -341,6 +393,9 @@ function App() {
     const file = selectedFiles[0]
     const formData = new FormData()
     formData.append('file', file)
+    if (uploadDocumentId.current) formData.append('document_id', uploadDocumentId.current)
+    uploadDocumentId.current = null
+    e.target.value = ''
 
     setUploadProgress(10)
     setUploadError(false)
@@ -373,7 +428,7 @@ function App() {
 
       const data = await response.json()
       setUploadProgress(100)
-      setUploadStatusMsg(`Success! Indexed ${data.chunks_indexed} chunks from ${data.filename}`)
+      setUploadStatusMsg(`${data.filename} is ready · ${data.chunks_indexed} chunks`)
       
       // Refresh files list & stats
       fetchData()
@@ -383,11 +438,11 @@ function App() {
         setUploadStatusMsg('')
         setUploadSource(null)
       }, 5000)
-    } catch (err: any) {
+    } catch (err) {
       clearInterval(progressTimer)
       setUploadProgress(null)
       setUploadError(true)
-      setUploadStatusMsg(err.message || 'Error indexing document.')
+      setUploadStatusMsg(err instanceof Error && err.message ? err.message : 'Error indexing document.')
       setTimeout(() => {
         setUploadError(false)
         setUploadStatusMsg('')
@@ -444,19 +499,16 @@ function App() {
   // Handle Chat submit
   const handleChatSubmit = async (textToSend?: string) => {
     const text = textToSend || chatInput
-    if (!text.trim()) return
+    const compare = activeTab === 'chat' && comparisonMode
+    if (chatLoading || !text.trim() || (compare && !pairReady)) return
+    if (compare && window.matchMedia('(max-width: 640px)').matches) setRevisionPickerOpen(false)
+    if (activeTab === 'dashboard') setComparisonMode(false)
 
     if (!textToSend) {
       setChatInput('')
     }
 
-    const userMsg: ChatMessage = {
-      id: Date.now().toString(),
-      sender: 'user',
-      text: text,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-    }
-
+    const userMsg = createChatMessage('user', text)
     setChatMessages(prev => [...prev, userMsg])
     setChatLoading(true)
 
@@ -464,7 +516,7 @@ function App() {
       const res = await fetch('/query', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query: text })
+        body: JSON.stringify({ query: text, ...(compare && { compare_revision_ids: revisionPair }) })
       })
 
       if (!res.ok) {
@@ -473,51 +525,92 @@ function App() {
 
       const data = await res.json()
       const botMsg: ChatMessage = {
-        id: (Date.now() + 1).toString(),
-        sender: 'bot',
-        text: data.answer,
-        confidence: data.confidence,
+        ...createChatMessage('bot', data.answer),
+        confidence: data.comparison || data.generation_status === 'generation_failed' ? undefined : data.confidence,
         latency_ms: data.latency_ms,
         prompt_version: data.prompt_version,
         retries_used: data.retries_used,
-        source_context: data.source_context,
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        source_context: data.comparison ? undefined : data.source_context,
+        comparison: data.comparison ?? undefined,
+        generation_status: data.generation_status ?? undefined,
       }
 
       setChatMessages(prev => [...prev, botMsg])
-      fetchData() // Refresh logs and stats
-    } catch (err) {
-      const errorMsg: ChatMessage = {
-        id: (Date.now() + 1).toString(),
-        sender: 'bot',
-        text: 'Error: I was unable to connect to the backend query service. Please check that the server is active.',
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      }
+      fetchData()
+    } catch {
+      const errorMsg = createChatMessage('bot', 'Error: I was unable to connect to the backend query service. Please check that the server is active.')
       setChatMessages(prev => [...prev, errorMsg])
     } finally {
       setChatLoading(false)
     }
   }
 
-  // Open the Source Preview panel
-  const handleOpenSourcePreview = async (sourcePath: string, filename: string, highlightContent: string) => {
+  const closePreview = (restoreFocus = true) => {
+    previewRequest.current++
+    setPreviewOpen(false)
+    const trigger = previewTrigger.current
+    if (restoreFocus) requestAnimationFrame(() => {
+      const destination = trigger?.isConnected ? trigger : document.getElementById('chat-question')
+      destination?.focus({ preventScroll: true })
+    })
+  }
+
+  const openRevisionPicker = () => {
+    setComparisonMode(true)
+    setRevisionPickerOpen(true)
+    requestAnimationFrame(() => (revisionPickerRef.current ?? comparisonToggleRef.current)?.focus())
+  }
+
+  const handleOpenSourcePreview = async (target: PreviewTarget) => {
+    const { storedPath, passageId, filename, quote, revisionId, page, trigger } = target
+    const request = ++previewRequest.current
+    previewTarget.current = target
+    previewTrigger.current = trigger
     setPreviewOpen(true)
     setPreviewFilename(filename)
-    setPreviewHighlightText(highlightContent)
+    setPreviewContent('')
+    setPreviewError('')
+    setPreviewHighlightText(quote ?? '')
+    setPreviewRange(null)
     setPreviewLoading(true)
+    requestAnimationFrame(() => {
+      if (request === previewRequest.current) previewCloseRef.current?.focus({ preventScroll: true })
+    })
 
     try {
-      const res = await fetch(`/api/files/preview?stored_path=${encodeURIComponent(sourcePath)}`)
-      if (res.ok) {
-        const data = await res.json()
-        setPreviewContent(data.content)
-      } else {
-        setPreviewContent(`Unable to load content for file path: ${sourcePath}`)
+      const params = new URLSearchParams()
+      if (storedPath) params.set('stored_path', storedPath)
+      if (passageId) params.set('passage_id', passageId)
+      const response = await fetch(`/api/files/preview?${params}`)
+      if (!response.ok) throw new Error('Preview unavailable')
+      const data = await response.json()
+      if (request !== previewRequest.current) return
+      const passage = data.passage
+      if (typeof data.content !== 'string' || (passageId && passage?.passage_id !== passageId)
+        || (revisionId && passage?.revision_id !== revisionId) || (page !== undefined && passage?.page !== page)) {
+        throw new Error('Passage identity mismatch')
       }
-    } catch (err) {
-      setPreviewContent('Error connecting to preview service.')
+      if (passage) {
+        // Python offsets count Unicode code points. Narrow the highlight to the exact quote within that passage.
+        const characters = Array.from(data.content as string)
+        const excerpt = characters.slice(passage.start_offset, passage.end_offset).join('')
+        const quoteOffset = quote ? excerpt.indexOf(quote) : -1
+        if (revisionId && quote && quoteOffset < 0) throw new Error('Quotation unavailable')
+        const start = quoteOffset < 0
+          ? passage.start_offset
+          : passage.start_offset + Array.from(excerpt.slice(0, quoteOffset)).length
+        const end = quoteOffset < 0 ? passage.end_offset : start + Array.from(quote!).length
+        setPreviewFilename(`${filename} · Page ${passage.page}`)
+        setPreviewRange({ start, end })
+      }
+      setPreviewContent(data.content)
+    } catch {
+      if (request === previewRequest.current) setPreviewError(
+        passageId ? 'Could not open this passage. Try again or check that the revision is still indexed.'
+          : 'Could not open this document. Try again or check that it is still indexed.'
+      )
     } finally {
-      setPreviewLoading(false)
+      if (request === previewRequest.current) setPreviewLoading(false)
     }
   }
 
@@ -544,11 +637,23 @@ function App() {
   const renderHighlightedContent = () => {
     if (!previewContent) return null
 
+    if (previewRange) {
+      const characters = Array.from(previewContent)
+      const { start, end } = previewRange
+      return (
+        <pre style={{ whiteSpace: 'pre-wrap', fontFamily: 'inherit' }}>
+          {characters.slice(0, start).join('')}
+          <span ref={highlightedPassage} className="source-highlight">{characters.slice(start, end).join('')}</span>
+          {characters.slice(end).join('')}
+        </pre>
+      )
+    }
+
     // If there is a chunk match, try to highlight it
     if (previewHighlightText) {
       // Escape special characters for regex matching
       const escapedHighlight = previewHighlightText
-        .replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&')
+        .replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')
         .substring(0, 300) // Match first part for robustness
 
       const regex = new RegExp(`(${escapedHighlight})`, 'gi')
@@ -593,32 +698,40 @@ function App() {
           {/* Group 1: General */}
           <div className="nav-group" style={{ marginTop: '20px' }}>
             
-            <a 
+            <button type="button" aria-label="Dashboard" aria-current={activeTab === 'dashboard' ? 'page' : undefined}
               className={`nav-item ${activeTab === 'dashboard' ? 'active' : ''}`}
-              onClick={() => setActiveTab('dashboard')}
+              onClick={() => { closePreview(false); setActiveTab('dashboard') }}
             >
               <LayoutDashboard className="nav-icon" />
               <span className="nav-text">Dashboard</span>
-            </a>
+            </button>
 
-            <a 
+            <button type="button" aria-label="Chat Assistant" aria-current={activeTab === 'chat' ? 'page' : undefined}
               className={`nav-item ${activeTab === 'chat' ? 'active' : ''}`}
               onClick={() => {
                 setActiveTab('chat')
-                setPreviewOpen(false) // Close preview to avoid overlap on fresh chat
+                closePreview(false)
               }}
             >
               <MessageSquare className="nav-icon" />
               <span className="nav-text">Chat Assistant</span>
-            </a>
+            </button>
 
-            <a 
+            <button type="button" aria-label="Data Management" aria-current={activeTab === 'datamgmt' ? 'page' : undefined}
               className={`nav-item ${activeTab === 'datamgmt' ? 'active' : ''}`}
-              onClick={() => setActiveTab('datamgmt')}
+              onClick={() => { closePreview(false); setActiveTab('datamgmt') }}
             >
               <Database className="nav-icon" />
               <span className="nav-text">Data Management</span>
-            </a>
+            </button>
+
+            <button type="button" aria-label="Model Connections" aria-current={activeTab === 'models' ? 'page' : undefined}
+              className={`nav-item ${activeTab === 'models' ? 'active' : ''}`}
+              onClick={() => { closePreview(false); setActiveTab('models') }}
+            >
+              <Plug className="nav-icon" />
+              <span className="nav-text">Model Connections</span>
+            </button>
           </div>
         </div>
 
@@ -643,11 +756,13 @@ function App() {
             {activeTab === 'dashboard' && 'Dashboard'}
             {activeTab === 'chat' && 'Chat Assistant'}
             {activeTab === 'datamgmt' && 'Data Management'}
+            {activeTab === 'models' && 'Model Connections'}
           </h1>
           {activeTab === 'chat' && chatMessages.length > 1 && (
             <button 
               className="clear-chat-btn" 
               onClick={handleClearChat}
+              aria-label="Clear all chat messages"
               title="Clear all chat messages"
             >
               <Trash2 size={16} />
@@ -657,6 +772,7 @@ function App() {
 
         {/* View Switcher Content */}
         <div className="view-content">
+          {activeTab === 'models' && <ModelConnections />}
           
           {/* ==================== 1. RAG DASHBOARD VIEW ==================== */}
           {activeTab === 'dashboard' && (
@@ -666,7 +782,7 @@ function App() {
               <div className="dashboard-left">
                 <div className="dashboard-grid">
                   {/* Upload Card */}
-                  <div className="glass-card upload-card" onClick={() => { setUploadSource('dashboard'); fileInputRef.current?.click(); }}>
+                  <div className="glass-card upload-card" onClick={() => openFilePicker('dashboard')}>
                     <UploadCloud className="upload-icon" />
                     <span className="upload-title">New Document Upload</span>
                     <span className="upload-subtitle">Drag and drop PDF / TXT / MD files here</span>
@@ -800,48 +916,73 @@ function App() {
 
           {/* ==================== 2. RAG CHAT VIEW ==================== */}
           {activeTab === 'chat' && (
-            <div className="chat-layout">
+            <div className={`chat-layout${previewOpen ? ' with-preview' : ''}`}>
               
               {/* Left Column: Source Preview slide-out */}
               {previewOpen && (
-                <div className="glass-card source-preview-panel">
+                <section
+                  className="glass-card source-preview-panel"
+                  aria-labelledby="source-preview-title"
+                  onKeyDown={(event) => {
+                    if (event.key === 'Escape') closePreview()
+                  }}
+                >
                   <div className="source-preview-header">
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <FileText size={16} style={{ color: 'var(--accent-color)' }} />
-                      <span className="source-preview-title">Source Preview: {previewFilename}</span>
+                      <FileText size={16} style={{ color: 'var(--accent-color)' }} aria-hidden="true" />
+                      <h2 id="source-preview-title" className="source-preview-title">{previewFilename}</h2>
                     </div>
-                    <button className="source-close-btn" onClick={() => setPreviewOpen(false)}>
-                      <X size={18} />
+                    <button ref={previewCloseRef} type="button" className="source-close-btn" aria-label="Close source preview" onClick={() => closePreview()}>
+                      <X size={18} aria-hidden="true" />
                     </button>
                   </div>
 
-                  <div className="source-content-scroll">
+                  <div className="source-content-scroll" tabIndex={0} role="region" aria-label="Source text">
                     {previewLoading ? (
                       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', padding: '40px 0' }}>
                         <Loader2 className="loader-spinner" style={{ width: '24px', height: '24px' }} />
-                        <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Reconstructing document contents...</span>
+                        <span role="status" style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>Loading source…</span>
+                      </div>
+                    ) : previewError ? (
+                      <div className="preview-error">
+                        <p role="alert">{previewError}</p>
+                        <button type="button" className="comparison-toggle" onClick={() => {
+                          if (previewTarget.current) void handleOpenSourcePreview(previewTarget.current)
+                        }}>Retry preview</button>
                       </div>
                     ) : (
                       renderHighlightedContent()
                     )}
                   </div>
-                </div>
+                </section>
               )}
 
               {/* Right/Center Column: Chat workspace */}
               <div className="chat-main">
-                <div className="chat-messages-container">
+                <div className="chat-messages-container" role="log" aria-label="Chat messages">
                   {chatMessages.map((msg) => (
-                    <div className={`chat-message ${msg.sender}`} key={msg.id}>
+                    <div className={`chat-message ${msg.sender}${msg.comparison ? ' comparison-message' : ''}`} key={msg.id}>
                       <span className="message-sender-lbl">
                         {msg.sender === 'user' ? 'You' : 'Contexta AI (Agent)'}
                         <span style={{ fontWeight: '400', fontSize: '9px', opacity: 0.7 }}>{msg.timestamp}</span>
                       </span>
                       
                       <div className="message-bubble">
-                        <div className="markdown-body" dangerouslySetInnerHTML={{ 
-                          __html: parseMarkdown(msg.text)
-                        }}></div>
+                        {msg.generation_status === 'generation_failed' ? (
+                          <div className="chat-generation-error" role="alert">
+                            <strong>Generation failed</strong>
+                            <p>{msg.text}</p>
+                          </div>
+                        ) : msg.comparison ? (
+                          <ComparisonResult
+                            comparison={msg.comparison}
+                            onChoose={openRevisionPicker}
+                            onOpenPassage={(side, claim, trigger) => void handleOpenSourcePreview({
+                              filename: side.source, passageId: claim.passage_id, revisionId: side.revision_id,
+                              quote: claim.quote, page: claim.page, trigger,
+                            })}
+                          />
+                        ) : <div className="markdown-body" dangerouslySetInnerHTML={{ __html: parseMarkdown(msg.text) }} />}
 
                         {/* RAG Metadata stats */}
                         {msg.sender === 'bot' && (msg.confidence !== undefined || msg.latency_ms !== undefined) && (
@@ -866,42 +1007,37 @@ function App() {
                         )}
 
                         {/* RAG Citations (Retrieved chunks) */}
-                        {msg.sender === 'bot' && msg.source_context && msg.source_context.length > 0 && (
+                        {msg.sender === 'bot' && !msg.comparison && msg.source_context && msg.source_context.length > 0 && (
                           <div className="message-sources">
                             <span style={{ fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', marginTop: '4px' }}>
                               RETRIEVED SOURCE EVIDENCE
                             </span>
-                            {(() => {
-                              const uniqueSources: typeof msg.source_context = [];
-                              const seen = new Set();
-                              msg.source_context.forEach(src => {
-                                const key = `${src.source}_${src.metadata.Header_1 || ''}`;
-                                if (!seen.has(key)) {
-                                  seen.add(key);
-                                  uniqueSources.push(src);
-                                }
-                              });
-                              return uniqueSources.map((src, i) => (
+                            {uniqueSourceChunks(msg.source_context).map((src, i) => (
                                 <div className="source-badge-row" key={i}>
                                   <div className="source-badge-info">
                                     <FileText size={12} style={{ color: 'var(--accent-color)' }} />
                                     <span style={{ fontWeight: '600' }}>
                                       {src.source}
+                                      {src.metadata.revision_id && ` · ${src.metadata.revision_id.slice(0, 8)}`}
                                     </span>
                                     <span style={{ color: 'var(--text-muted)', fontSize: '10px', maxWidth: '200px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                      {src.metadata.page && `Page ${src.metadata.page} · `}
                                       {src.metadata.Header_1 || 'General Section'}
                                     </span>
                                   </div>
                                   <button 
                                     className="source-badge-btn"
-                                    onClick={() => handleOpenSourcePreview(src.metadata.stored_path || '', src.source, src.content)}
+                                    aria-label={`View source ${src.source}`}
+                                    onClick={(event) => void handleOpenSourcePreview({
+                                      storedPath: src.metadata.stored_path, filename: src.source,
+                                      quote: src.content, passageId: src.metadata.passage_id, trigger: event.currentTarget,
+                                    })}
                                   >
                                     <Eye size={12} />
                                     <span>View</span>
                                   </button>
                                 </div>
-                              ));
-                            })()}
+                            ))}
                           </div>
                         )}
                       </div>
@@ -911,10 +1047,9 @@ function App() {
                   {chatLoading && (
                     <div className="chat-message bot">
                       <span className="message-sender-lbl">Contexta AI (Agent)</span>
-                      <div className="message-bubble" style={{ background: 'rgba(255, 255, 255, 0.3)' }}>
-                        <div className="animate-pulse-dots" style={{ display: 'flex', gap: '4px', padding: '4px 0' }}>
-                          <span>•</span><span>•</span><span>•</span>
-                        </div>
+                      <div className="message-bubble chat-pending" role="status">
+                        <Loader2 size={14} className="loader-spinner" aria-hidden="true" />
+                        {comparisonMode ? 'Comparing revisions…' : 'Finding an answer…'}
                       </div>
                     </div>
                   )}
@@ -923,28 +1058,92 @@ function App() {
                 </div>
 
                 {/* Input box */}
-                <div className="chat-input-bar-container">
+                <div className="comparison-controls">
+                  <div className="comparison-actions">
+                    <button
+                      ref={comparisonToggleRef}
+                      type="button"
+                      className="comparison-toggle"
+                      aria-expanded={comparisonMode && revisionPickerOpen}
+                      aria-controls={comparisonMode && revisionPickerOpen ? 'revision-picker' : undefined}
+                      disabled={chatLoading}
+                      onClick={() => comparisonMode && revisionPickerOpen ? setRevisionPickerOpen(false) : openRevisionPicker()}
+                    >
+                      <FileText size={14} aria-hidden="true" />
+                      {!comparisonMode ? 'Compare revisions' : revisionPickerOpen ? 'Hide revision picker' : 'Edit revisions'}
+                    </button>
+                    {comparisonMode && (
+                      <button type="button" className="comparison-toggle" disabled={chatLoading} onClick={() => {
+                        setComparisonMode(false)
+                        comparisonToggleRef.current?.focus()
+                      }}>Exit comparison</button>
+                    )}
+                  </div>
+                  {comparisonMode && revisionPickerOpen && (
+                    <fieldset id="revision-picker" className="revision-picker" disabled={chatLoading}>
+                      <legend className="visually-hidden">Revisions to compare</legend>
+                      {revisions.length < 2 ? (
+                        <p role="status">
+                          {filesStatus === 'loading' ? 'Loading indexed revisions…' : filesStatus === 'error'
+                            ? 'Could not load indexed revisions.' : 'Index two revisions to compare them.'}
+                          {filesStatus === 'error' && <button className="comparison-toggle" type="button" onClick={() => void fetchData()}>Reload revisions</button>}
+                        </p>
+                      ) : (
+                        <div className="revision-fields">
+                          {revisionPair.map((id, index) => (
+                            <label key={index}>
+                              Revision {index + 1}
+                              <select
+                                ref={index === 0 ? revisionPickerRef : undefined}
+                                name={`revision-${index + 1}`}
+                                value={revisions.some(file => file.revision_id === id) ? id : ''}
+                                onChange={(event) => {
+                                  const updated: [string, string] = [...revisionPair]
+                                  updated[index] = event.currentTarget.value
+                                  setRevisionPair(updated)
+                                }}
+                              >
+                                <option value="">Choose a revision…</option>
+                                {revisions.map(file => (
+                                  <option key={file.revision_id} value={file.revision_id!} disabled={file.revision_id === revisionPair[1 - index]}>
+                                    {file.filename} · {file.revision_id!.slice(0, 8)}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                          ))}
+                        </div>
+                      )}
+                    </fieldset>
+                  )}
+                </div>
+                <form className="chat-input-bar-container" onSubmit={(event) => {
+                  event.preventDefault()
+                  void handleChatSubmit()
+                }}>
                   <input 
                     type="text" 
-                    placeholder="Ask Anything..." 
+                    id="chat-question"
+                    name="question"
+                    autoComplete="off"
+                    aria-label={comparisonMode ? 'Comparison question' : 'Question'}
+                    placeholder={comparisonMode ? 'What changed?' : 'Ask Anything…'}
                     className="chat-input-field"
                     style={{ paddingLeft: '20px' }}
                     value={chatInput}
                     onChange={(e) => setChatInput(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') handleChatSubmit()
-                    }}
                     disabled={chatLoading}
                   />
 
                   <button 
                     className="chat-send-btn" 
-                    onClick={() => handleChatSubmit()}
-                    disabled={chatLoading}
+                    type="submit"
+                    aria-label={comparisonMode ? 'Ask comparison question' : 'Send question'}
+                    disabled={chatLoading || (comparisonMode && !pairReady)}
                   >
                     {chatLoading ? <Loader2 size={16} className="loader-spinner" /> : <Send size={16} />}
                   </button>
-                </div>
+                </form>
               </div>
 
             </div>
@@ -957,29 +1156,26 @@ function App() {
               {/* Left Column: Data connectors + Table */}
               <div className="data-mgmt-main">
                         {/* Upload Banner */}
-                <div 
-                  className="glass-card connector-card" 
+                <button type="button" className="glass-card connector-card connector-upload" aria-label="Upload file"
                   style={{ display: 'flex', justifyContent: 'space-between', padding: '16px 24px', cursor: 'pointer', marginBottom: '8px' }} 
-                  onClick={() => { setUploadSource('datamgmt'); fileInputRef.current?.click(); }}
+                  onClick={() => openFilePicker('datamgmt')}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-                    <div className="doc-icon-wrapper" style={{ background: 'rgba(247, 112, 98, 0.15)' }}>
-                      <UploadCloud size={20} style={{ color: 'var(--accent-color)' }} />
-                    </div>
-                    <div>
-                      <div style={{ fontSize: '15px', fontWeight: '600' }}>Index New Document</div>
-                      <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Upload PDF, TXT, or MD files to add them to your vector store</div>
-                    </div>
-                  </div>
-                  <button className="nav-item active" style={{ margin: 0, padding: '8px 16px', fontSize: '12px' }}>
-                    Upload File
-                  </button>
-                </div>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                    <span className="doc-icon-wrapper" style={{ background: 'rgba(247, 112, 98, 0.15)' }}>
+                      <UploadCloud size={20} style={{ color: 'var(--accent-color)' }} aria-hidden="true" />
+                    </span>
+                    <span>
+                      <span style={{ display: 'block', fontSize: '15px', fontWeight: '600' }}>Index New Document</span>
+                      <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>Upload a PDF, TXT, or MD file</span>
+                    </span>
+                  </span>
+                  <span className="nav-item active connector-upload-action">Upload File</span>
+                </button>
 
                 {uploadSource === 'datamgmt' && uploadProgress !== null && (
                   <div className="glass-card" style={{ padding: '14px 24px', marginBottom: '12px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                      <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-primary)' }}>
+                      <span role="status" style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-primary)' }}>
                         {uploadStatusMsg}
                       </span>
                       <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--accent-color)' }}>
@@ -993,7 +1189,7 @@ function App() {
                 )}
                 {uploadSource === 'datamgmt' && uploadError && (
                   <div className="glass-card" style={{ padding: '14px 24px', marginBottom: '12px', background: 'rgba(213, 0, 0, 0.05)' }}>
-                    <span style={{ fontSize: '12px', color: '#d50000', fontWeight: '500' }}>
+                    <span role="alert" style={{ fontSize: '12px', color: '#d50000', fontWeight: '500' }}>
                       {uploadStatusMsg}
                     </span>
                   </div>
@@ -1033,12 +1229,15 @@ function App() {
                               style={{ cursor: 'pointer' }}
                             >
                               <td>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                  <FileText size={14} style={{ color: 'var(--accent-color)' }} />
+                                <button type="button" className="file-select-btn" aria-label={`Inspect ${file.filename}`} onClick={(event) => {
+                                  event.stopPropagation()
+                                  setSelectedFile(file)
+                                }}>
+                                  <FileText size={14} style={{ color: 'var(--accent-color)' }} aria-hidden="true" />
                                   <span style={{ fontWeight: '500', color: 'var(--text-primary)', maxWidth: '180px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                     {file.filename}
                                   </span>
-                                </div>
+                                </button>
                               </td>
                               <td><span className="status-badge clean">Clean</span></td>
                               <td>
@@ -1107,6 +1306,12 @@ function App() {
                     <div>
                       <div className="detail-section-title">Metadata Stats</div>
                       <div className="detail-meta-list">
+                        {selectedFile.revision_id && (
+                          <div className="detail-meta-item">
+                            <span className="detail-meta-label">Revision</span>
+                            <span className="detail-meta-val" title={selectedFile.revision_id}>{selectedFile.revision_id.slice(0, 8)}</span>
+                          </div>
+                        )}
                         <div className="detail-meta-item">
                           <span className="detail-meta-label">Total Chunks</span>
                           <span className="detail-meta-val">{selectedFile.num_chunks}</span>
@@ -1127,15 +1332,22 @@ function App() {
                     <button 
                       className="nav-item active" 
                       style={{ justifyContent: 'center', marginTop: 'auto', gap: '6px' }}
-                      onClick={() => {
+                      onClick={(event) => {
                         setActiveTab('chat')
-                        setPreviewOpen(true)
-                        handleOpenSourcePreview(selectedFile.stored_path, selectedFile.filename, '')
+                        void handleOpenSourcePreview({
+                          storedPath: selectedFile.stored_path, filename: selectedFile.filename, trigger: event.currentTarget,
+                        })
                       }}
                     >
                       <Eye size={16} />
                       <span>Open in Source Preview</span>
                     </button>
+                    {selectedFile.document_id && (
+                      <button className="nav-item" onClick={() => openFilePicker('datamgmt', selectedFile.document_id)}>
+                        <UploadCloud size={16} />
+                        Upload New Revision
+                      </button>
+                    )}
                   </>
                 ) : (
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', color: 'var(--text-muted)', gap: '10px' }}>

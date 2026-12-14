@@ -1,0 +1,182 @@
+{
+  "benchmark": "contexta-public-docs-v1",
+  "manifest_sha256": "b93897b9469cae0ff874a2a2c7d97fe8e7a8b683ffe49dc50c022e67405b6bfe",
+  "documents": [
+    {
+      "file": "django-5.1.txt",
+      "family": "django-releases",
+      "revision": "5.1",
+      "release_date": "2024-08-07",
+      "origin": "https://github.com/django/django/blob/5.1/docs/releases/5.1.txt",
+      "license": "BSD-3-Clause",
+      "license_file": "LICENSE-django.txt",
+      "sha256": "24934cfec3504c4d47e0b90ddddae8a6e3c4cde5b0b6db15ac0a79f056750a8a"
+    },
+    {
+      "file": "django-5.2.txt",
+      "family": "django-releases",
+      "revision": "5.2",
+      "release_date": "2025-04-02",
+      "origin": "https://github.com/django/django/blob/5.2/docs/releases/5.2.txt",
+      "license": "BSD-3-Clause",
+      "license_file": "LICENSE-django.txt",
+      "sha256": "ceee3d1d543e8e54b0ce78cda5c7d06a15020fae509e466ee9caa88b4b7773ad"
+    },
+    {
+      "file": "flask-config-3.0.0.txt",
+      "family": "flask-config",
+      "revision": "3.0.0",
+      "release_date": "2023-09-30",
+      "origin": "https://github.com/pallets/flask/blob/3.0.0/docs/config.rst",
+      "license": "BSD-3-Clause",
+      "license_file": "LICENSE-flask.txt",
+      "sha256": "eddffc3cb76d04cc75d47c19d2e62724dd54874275ab6ff34865de9767b5c97f"
+    },
+    {
+      "file": "flask-config-3.1.0.txt",
+      "family": "flask-config",
+      "revision": "3.1.0",
+      "release_date": "2024-11-13",
+      "origin": "https://github.com/pallets/flask/blob/3.1.0/docs/config.rst",
+      "license": "BSD-3-Clause",
+      "license_file": "LICENSE-flask.txt",
+      "sha256": "d5c195ea912e2e83038f69dcdb5a4f3dcb76a7e1fe0902567515200ef90b5966"
+    },
+    {
+      "file": "click-8.1.7.txt",
+      "family": "click-releases",
+      "revision": "8.1.7",
+      "release_date": "2023-08-17",
+      "origin": "https://github.com/pallets/click/blob/8.1.7/CHANGES.rst",
+      "excerpt": "Versions 8.1.7 through 8.1.1",
+      "license": "BSD-3-Clause",
+      "license_file": "LICENSE-click.txt",
+      "sha256": "39c56ce9a0c8a2e333f2bc225ad267d4a05a3a741eea6f1a34d300ac5796f454"
+    },
+    {
+      "file": "click-8.2.0.txt",
+      "family": "click-releases",
+      "revision": "8.2.0",
+      "release_date": "2025-05-10",
+      "origin": "https://github.com/pallets/click/blob/8.2.0/CHANGES.rst",
+      "excerpt": "Version 8.2.0",
+      "license": "BSD-3-Clause",
+      "license_file": "LICENSE-click.txt",
+      "sha256": "7959f0d7dcd463fdbed03d274c14084ca7454caefdc4c1d21a34c3dbb40f7d1a"
+    },
+    {
+      "file": "pytest-7.4.4.txt",
+      "family": "pytest-releases",
+      "revision": "7.4.4",
+      "release_date": "2023-12-31",
+      "origin": "https://github.com/pytest-dev/pytest/blob/7.4.4/doc/en/changelog.rst",
+      "excerpt": "pytest 7.4 release series",
+      "license": "MIT",
+      "license_file": "LICENSE-pytest.txt",
+      "sha256": "b487432be62365d79e1169e3211ae09d8f36eafbfdde6d5775b371022be6ad66"
+    },
+    {
+      "file": "pytest-8.0.2.txt",
+      "family": "pytest-releases",
+      "revision": "8.0.2",
+      "release_date": "2024-02-24",
+      "origin": "https://github.com/pytest-dev/pytest/blob/8.0.2/doc/en/changelog.rst",
+      "excerpt": "pytest 8.0 release series, including prereleases",
+      "license": "MIT",
+      "license_file": "LICENSE-pytest.txt",
+      "sha256": "e56cc15bdd968e9960bb403fbb74d601bb0abe69ac49f7df2b42f6e30ede1063"
+    },
+    {
+      "file": "pandas-install-2.1.0.txt",
+      "family": "pandas-install",
+      "revision": "2.1.0",
+      "origin": "https://github.com/pandas-dev/pandas/blob/v2.1.0/doc/source/getting_started/install.rst",
+      "license": "BSD-3-Clause",
+      "license_file": "LICENSE-pandas.txt",
+      "sha256": "de54f996f9b7cb73f27bf225cacc13c31276a07f8aec39ccad7bfa082f6b6ef6"
+    },
+    {
+      "file": "pandas-install-2.2.0.txt",
+      "family": "pandas-install",
+      "revision": "2.2.0",
+      "origin": "https://github.com/pandas-dev/pandas/blob/v2.2.0/doc/source/getting_started/install.rst",
+      "license": "BSD-3-Clause",
+      "license_file": "LICENSE-pandas.txt",
+      "sha256": "613a78cdf1e35a6e3d3f0b9d639d5192f9c3b6800bc9b1a42c7d64ee1d8ac378"
+    },
+    {
+      "file": "postgresql-16.0.txt",
+      "family": "postgresql-releases",
+      "revision": "16.0",
+      "origin": "https://github.com/postgres/postgres/blob/REL_16_0/doc/src/sgml/release-16.sgml",
+      "license": "PostgreSQL",
+      "license_file": "LICENSE-postgresql.txt",
+      "representation": "SGML tags and comments removed",
+      "sha256": "8752aebc10e5432eb742349ffb8d678953574dab6ecd5d6f97377cd809a719ef",
+      "release_date": "2023-09-14"
+    },
+    {
+      "file": "postgresql-17.0.txt",
+      "family": "postgresql-releases",
+      "revision": "17.0",
+      "origin": "https://github.com/postgres/postgres/blob/REL_17_0/doc/src/sgml/release-17.sgml",
+      "license": "PostgreSQL",
+      "license_file": "LICENSE-postgresql.txt",
+      "representation": "SGML tags and comments removed",
+      "sha256": "2ca9178fd97f43be083ca817a763a6a509eed83ca8e6e16ac25e28f7832af519",
+      "release_date": "2024-09-26"
+    },
+    {
+      "file": "git-2.48.0.txt",
+      "family": "git-releases",
+      "revision": "2.48.0",
+      "origin": "https://github.com/git/git/blob/v2.48.0/Documentation/RelNotes/2.48.0.txt",
+      "license": "GPL-2.0-only",
+      "license_file": "LICENSE-git.txt",
+      "representation": "Verbatim release notes",
+      "sha256": "2bd0fa4d24e44f2505af84114eca1fdfb1b1dcb7823e4f691b62bfb8ae86c184"
+    },
+    {
+      "file": "git-2.49.0.txt",
+      "family": "git-releases",
+      "revision": "2.49.0",
+      "origin": "https://github.com/git/git/blob/v2.49.0/Documentation/RelNotes/2.49.0.adoc",
+      "license": "GPL-2.0-only",
+      "license_file": "LICENSE-git.txt",
+      "representation": "Verbatim release notes",
+      "sha256": "6604fc19b3ed13977ee557650254d63339e5f6968f61de149b7890e1a18ffe96"
+    }
+  ],
+  "git_commit": "d80f2f90f37e5113162f53c39878f27016885a67",
+  "tracked_worktree_dirty": true,
+  "platform": "Windows-10-10.0.26300-SP0",
+  "machine": "AMD64",
+  "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+  "logical_cpus": 12,
+  "python": "3.10.11",
+  "dependencies": {
+    "chromadb": "1.5.9",
+    "langgraph": "1.2.10",
+    "langchain-core": "1.5.3",
+    "langchain-openai": "1.4.1",
+    "sentence-transformers": "5.6.1",
+    "torch": "2.13.0",
+    "pymupdf4llm": "1.28.0"
+  },
+  "settings": {
+    "llm_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+    "max_tokens": 2048,
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "reranker_model_path": "/models/ms-marco-MiniLM-L6-v2",
+    "ssl_verify": true,
+    "chunk_size": 4000,
+    "chunk_overlap": 600,
+    "top_k": 25,
+    "max_retries": 1,
+    "min_confidence": 0.45
+  },
+  "split": "heldout",
+  "cutoff": 5,
+  "scope_comparisons": true,
+  "llm_base_url": "https://integrate.api.nvidia.com/v1"
+}

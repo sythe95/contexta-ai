@@ -1,5 +1,7 @@
 .git
 .gitignore
+docs/implementation-plan.local.md
+benchmarks/runs/
 .env
 .env.*
 !.env.example

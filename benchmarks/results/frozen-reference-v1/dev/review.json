@@ -1,0 +1,258 @@
+[
+  {
+    "id": "django-01",
+    "abstained": false,
+    "supported_claims": 0,
+    "checked_claims": 1,
+    "answer_correct": true,
+    "notes": "Correct release date. The citation names the file."
+  },
+  {
+    "id": "django-02",
+    "abstained": false,
+    "supported_claims": 0,
+    "checked_claims": 1,
+    "answer_correct": true,
+    "notes": "Correct gettext minimum. The citation names the file."
+  },
+  {
+    "id": "django-03",
+    "abstained": false,
+    "supported_claims": 0,
+    "checked_claims": 1,
+    "answer_correct": true,
+    "notes": "Correct support window. File-only reference."
+  },
+  {
+    "id": "django-04",
+    "abstained": false,
+    "supported_claims": 2,
+    "checked_claims": 2,
+    "answer_correct": true,
+    "notes": "Both PostgreSQL minimums match the expected revisions and have exact passage citations."
+  },
+  {
+    "id": "django-05",
+    "abstained": false,
+    "supported_claims": 2,
+    "checked_claims": 2,
+    "answer_correct": true,
+    "notes": "Both requested Python version lists are supported. Python 3.13 appears only in the 5.2 list."
+  },
+  {
+    "id": "django-06",
+    "abstained": true,
+    "supported_claims": 0,
+    "checked_claims": 0,
+    "answer_correct": true,
+    "notes": "Correctly withholds the unspecified hourly rate."
+  },
+  {
+    "id": "django-07",
+    "abstained": false,
+    "supported_claims": 0,
+    "checked_claims": 1,
+    "answer_correct": true,
+    "notes": "Correct SQLite minimum. The reference gives only the document path and filename."
+  },
+  {
+    "id": "django-08",
+    "abstained": false,
+    "supported_claims": 4,
+    "checked_claims": 4,
+    "answer_correct": true,
+    "notes": "Both new counts and both previous counts are supported by the linked passages."
+  },
+  {
+    "id": "django-09",
+    "abstained": false,
+    "supported_claims": 0,
+    "checked_claims": 2,
+    "answer_correct": true,
+    "notes": "Correct Oracle pooling feature and related pool setting. File-only citation."
+  },
+  {
+    "id": "django-10",
+    "abstained": true,
+    "supported_claims": 0,
+    "checked_claims": 0,
+    "answer_correct": true,
+    "notes": "Correctly withholds the unspecified pool checkout time."
+  },
+  {
+    "id": "click-01",
+    "abstained": false,
+    "supported_claims": 0,
+    "checked_claims": 1,
+    "answer_correct": true,
+    "notes": "Correct warning behavior. File-only citation."
+  },
+  {
+    "id": "click-02",
+    "abstained": false,
+    "supported_claims": 0,
+    "checked_claims": 1,
+    "answer_correct": true,
+    "notes": "Correct current build backend. File-only citation."
+  },
+  {
+    "id": "click-03",
+    "abstained": false,
+    "supported_claims": 0,
+    "checked_claims": 1,
+    "answer_correct": true,
+    "notes": "Correct package version API. File-only citation."
+  },
+  {
+    "id": "click-04",
+    "abstained": false,
+    "supported_claims": 0,
+    "checked_claims": 1,
+    "answer_correct": true,
+    "notes": "Correct ProgressBar hidden option. File-only citation."
+  },
+  {
+    "id": "click-05",
+    "abstained": false,
+    "supported_claims": 2,
+    "checked_claims": 2,
+    "answer_correct": true,
+    "notes": "Both version dates correct with exact source passages."
+  },
+  {
+    "id": "click-06",
+    "abstained": false,
+    "supported_claims": 4,
+    "checked_claims": 4,
+    "answer_correct": true,
+    "notes": "Both release-specific fixes have exact citations and are presented as separate events."
+  },
+  {
+    "id": "click-07",
+    "abstained": false,
+    "supported_claims": 0,
+    "checked_claims": 1,
+    "answer_correct": true,
+    "notes": "Correct exit code. File-only citation."
+  },
+  {
+    "id": "click-08",
+    "abstained": true,
+    "supported_claims": 0,
+    "checked_claims": 0,
+    "answer_correct": true,
+    "notes": "Correctly abstains from giving the unspecified memory figure."
+  },
+  {
+    "id": "postgresql-01",
+    "abstained": false,
+    "supported_claims": 0,
+    "checked_claims": 1,
+    "answer_correct": true,
+    "notes": "Correct replacement parameter. Release 16 is the document title and gives no passage locator."
+  },
+  {
+    "id": "postgresql-02",
+    "supported_claims": 1,
+    "checked_claims": 1,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Correct view with a supporting Overview citation."
+  },
+  {
+    "id": "postgresql-03",
+    "abstained": false,
+    "supported_claims": 0,
+    "checked_claims": 1,
+    "answer_correct": true,
+    "notes": "Correct COPY error-handling option. File-only citation."
+  },
+  {
+    "id": "postgresql-04",
+    "abstained": false,
+    "supported_claims": 0,
+    "checked_claims": 1,
+    "answer_correct": true,
+    "notes": "Correct utility and purpose. File-only citation."
+  },
+  {
+    "id": "postgresql-05",
+    "abstained": false,
+    "supported_claims": 0,
+    "checked_claims": 2,
+    "answer_correct": true,
+    "notes": "Both removed column names are correct. File-only citations."
+  },
+  {
+    "id": "postgresql-06",
+    "abstained": false,
+    "supported_claims": 0,
+    "checked_claims": 2,
+    "answer_correct": true,
+    "notes": "Gives both requested REINDEX interfaces. The answer cites the file."
+  },
+  {
+    "id": "postgresql-07",
+    "abstained": false,
+    "supported_claims": 0,
+    "checked_claims": 2,
+    "answer_correct": true,
+    "notes": "Both supported command spellings are correct. File-only citation."
+  },
+  {
+    "id": "postgresql-08",
+    "abstained": false,
+    "supported_claims": 0,
+    "checked_claims": 1,
+    "answer_correct": true,
+    "notes": "Correct direct TLS option and mechanism. File-only citation."
+  },
+  {
+    "id": "postgresql-09",
+    "abstained": false,
+    "supported_claims": 0,
+    "checked_claims": 1,
+    "answer_correct": true,
+    "notes": "Correct file boundary behavior. File-only citation."
+  },
+  {
+    "id": "postgresql-10",
+    "abstained": false,
+    "supported_claims": 10,
+    "checked_claims": 10,
+    "answer_correct": true,
+    "notes": "Both dates are correct. The long, exact topic excerpts also contain eight incidental factual statements."
+  },
+  {
+    "id": "postgresql-11",
+    "supported_claims": 11,
+    "checked_claims": 11,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Exact quotations cover SQL/JSON highlights in both releases and the PostgreSQL 17 JSON_TABLE conversion."
+  },
+  {
+    "id": "postgresql-12",
+    "supported_claims": 14,
+    "checked_claims": 15,
+    "answer_correct": true,
+    "abstained": false,
+    "notes": "Both requested VACUUM highlights appear in exact citations. One incidental quoted condition is incomplete."
+  },
+  {
+    "id": "postgresql-13",
+    "abstained": false,
+    "supported_claims": 7,
+    "checked_claims": 7,
+    "answer_correct": true,
+    "notes": "Exact passages report both requested removals and the incidental quoted facts. The result makes no unsupported transition claim."
+  },
+  {
+    "id": "postgresql-14",
+    "abstained": true,
+    "supported_claims": 0,
+    "checked_claims": 0,
+    "answer_correct": true,
+    "notes": "Withholds the unspecified timing measurement."
+  }
+]

@@ -1,0 +1,28 @@
+{
+  "samples_per_size": 9,
+  "measurements": [
+    {
+      "chunks": 1000,
+      "capped_fetch_and_exact_match_median_ms": 17.273699981160462,
+      "indexed_bm25_median_ms": 3.6886000307276845
+    },
+    {
+      "chunks": 10000,
+      "capped_fetch_and_exact_match_median_ms": 211.6904000286013,
+      "indexed_bm25_median_ms": 4.599099978804588
+    },
+    {
+      "chunks": 12500,
+      "capped_fetch_and_exact_match_median_ms": 197.66209996305406,
+      "indexed_bm25_median_ms": 4.951599985361099
+    }
+  ],
+  "late_identifier": "RLY-047-LATE",
+  "position": 12001,
+  "capped_hits": [],
+  "indexed_hits": [
+    "passage-12000"
+  ],
+  "late_identifier_rank_in_reranked_top_five": 1,
+  "capped_baseline": "Chroma fetch of at most 10,000 chunks and literal containment; excludes old ranking cost"
+}

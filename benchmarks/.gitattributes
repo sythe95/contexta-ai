@@ -1,0 +1,2 @@
+*.json text eol=lf
+/pilot/corpus/*.md text eol=lf

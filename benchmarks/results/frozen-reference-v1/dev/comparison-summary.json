@@ -1,0 +1,85 @@
+{
+  "questions": 9,
+  "statuses": {
+    "complete": 9
+  },
+  "complete_gold_quotes": 9,
+  "gold_quotes_cited": 18,
+  "gold_quotes_expected": 18,
+  "correct_comparisons": 9,
+  "median_latency_ms": 21400.355399993714,
+  "cases": [
+    {
+      "id": "django-04",
+      "status": "complete",
+      "gold_quotes_cited": 2,
+      "gold_quotes_expected": 2,
+      "all_gold_quotes_cited": true,
+      "answer_correct": true
+    },
+    {
+      "id": "django-05",
+      "status": "complete",
+      "gold_quotes_cited": 2,
+      "gold_quotes_expected": 2,
+      "all_gold_quotes_cited": true,
+      "answer_correct": true
+    },
+    {
+      "id": "django-08",
+      "status": "complete",
+      "gold_quotes_cited": 2,
+      "gold_quotes_expected": 2,
+      "all_gold_quotes_cited": true,
+      "answer_correct": true
+    },
+    {
+      "id": "click-05",
+      "status": "complete",
+      "gold_quotes_cited": 2,
+      "gold_quotes_expected": 2,
+      "all_gold_quotes_cited": true,
+      "answer_correct": true
+    },
+    {
+      "id": "click-06",
+      "status": "complete",
+      "gold_quotes_cited": 2,
+      "gold_quotes_expected": 2,
+      "all_gold_quotes_cited": true,
+      "answer_correct": true
+    },
+    {
+      "id": "postgresql-10",
+      "status": "complete",
+      "gold_quotes_cited": 2,
+      "gold_quotes_expected": 2,
+      "all_gold_quotes_cited": true,
+      "answer_correct": true
+    },
+    {
+      "id": "postgresql-11",
+      "status": "complete",
+      "gold_quotes_cited": 2,
+      "gold_quotes_expected": 2,
+      "all_gold_quotes_cited": true,
+      "answer_correct": true
+    },
+    {
+      "id": "postgresql-12",
+      "status": "complete",
+      "gold_quotes_cited": 2,
+      "gold_quotes_expected": 2,
+      "all_gold_quotes_cited": true,
+      "answer_correct": true
+    },
+    {
+      "id": "postgresql-13",
+      "status": "complete",
+      "gold_quotes_cited": 2,
+      "gold_quotes_expected": 2,
+      "all_gold_quotes_cited": true,
+      "answer_correct": true
+    }
+  ]
+}
